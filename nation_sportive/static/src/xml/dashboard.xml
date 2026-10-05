@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="nation_sportive.Dashboard">
+<div class="o_ns_db">
+
+    <!-- ══ HEADER STICKY ══════════════════════════════════════════ -->
+    <div class="o_ns_db_header">
+        <div class="o_ns_db_wrap">
+
+            <div class="o_ns_db_top_bar">
+                <div class="o_ns_db_brand">
+                    <div class="o_ns_db_logo"><i class="fa fa-line-chart"/></div>
+                    <div>
+                        <div class="o_ns_db_title">Command Center</div>
+                        <div class="o_ns_db_sub" t-if="state.data" t-esc="state.data.today"/>
+                    </div>
+                </div>
+                <div class="o_ns_db_live"><span class="o_ns_db_dot"/>Live</div>
+            </div>
+
+            <div class="o_ns_db_filterbar">
+                <div class="o_ns_db_pills">
+                    <t t-foreach="periods" t-as="p" t-key="p.key">
+                        <button t-attf-class="o_ns_db_pill #{state.period === p.key ? 'is-active' : ''}"
+                                t-on-click="() => this.setPeriod(p.key)"
+                                t-esc="p.label"/>
+                    </t>
+                </div>
+                <div class="o_ns_db_selwrap">
+                    <i class="fa fa-building-o"/>
+                    <select class="o_ns_db_sel" t-on-change="onCompanyChange">
+                        <option value="">Tous les clubs</option>
+                        <t t-foreach="state.companies" t-as="co" t-key="co.id">
+                            <option t-att-value="co.id"
+                                    t-att-selected="state.company_id === co.id"
+                                    t-esc="co.name"/>
+                        </t>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ══ SPINNER ════════════════════════════════════════════════ -->
+    <t t-if="state.loading">
+        <div class="o_ns_db_loader">
+            <div class="o_ns_db_spin"/>
+            <span>Chargement…</span>
+        </div>
+    </t>
+
+    <t t-elif="state.error">
+        <div class="o_ns_db_loader">
+            <i class="fa fa-exclamation-circle fa-2x"/>
+            <span t-esc="state.error"/>
+        </div>
+    </t>
+
+    <!-- ══ CONTENU ════════════════════════════════════════════════ -->
+    <t t-else="">
+    <div class="o_ns_db_scroll">
+    <div class="o_ns_db_wrap o_ns_db_content">
+
+        <!-- ══ ROW 1 : 4 KPIs principaux ══════════════════════════ -->
+        <div class="o_ns_db_grid4">
+
+            <!-- Abonnements actifs -->
+            <div class="o_ns_db_kpi o_ns_db_kpi--green" style="--i:0">
+                <div class="o_ns_db_kpi_label">Abonnements Actifs</div>
+                <div class="o_ns_db_kpi_num" t-esc="fmtK(state.data.nb_actifs)"/>
+                <div class="o_ns_db_kpi_foot">
+                    <i class="fa fa-check-circle"/> 3_progress
+                </div>
+                <div class="o_ns_db_glow"/>
+            </div>
+
+            <!-- Nouveaux période -->
+            <div class="o_ns_db_kpi o_ns_db_kpi--blue" style="--i:1">
+                <div class="o_ns_db_kpi_label">Nouveaux (période)</div>
+                <div class="o_ns_db_kpi_num" t-esc="fmtK(state.data.nb_nouveaux)"/>
+                <div class="o_ns_db_kpi_foot">
+                    <i class="fa fa-user-plus"/> nouveaux abonnés
+                </div>
+                <div class="o_ns_db_glow"/>
+            </div>
+
+            <!-- Taux rétention -->
+            <div class="o_ns_db_kpi o_ns_db_kpi--dark" style="--i:2">
+                <div class="o_ns_db_kpi_label">Taux de Rétention</div>
+                <div class="o_ns_db_retention_ring">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" class="o_ns_db_ring_bg"/>
+                        <circle cx="50" cy="50" r="40"
+                                class="o_ns_db_ring_fill"
+                                t-att-stroke="retentionColor(state.data.taux_retention)"
+                                t-att-stroke-dasharray="retentionDash(state.data.taux_retention)"/>
+                        <text x="50" y="54" class="o_ns_db_ring_text"
+                              t-att-fill="retentionColor(state.data.taux_retention)"
+                              t-esc="fmtPct(state.data.taux_retention)"/>
+                    </svg>
+                </div>
+                <div class="o_ns_db_glow"/>
+            </div>
+
+            <!-- RFID Adoption -->
+            <div class="o_ns_db_kpi o_ns_db_kpi--purple" style="--i:3">
+                <div class="o_ns_db_kpi_label">Adoption RFID</div>
+                <div class="o_ns_db_kpi_num" t-esc="fmtPct(state.data.taux_rfid)"/>
+                <div class="o_ns_db_rfid_bar_wrap">
+                    <div class="o_ns_db_rfid_bar"
+                         t-attf-style="width:#{state.data.taux_rfid}%"/>
+                </div>
+                <div class="o_ns_db_kpi_foot">
+                    <t t-esc="fmtK(state.data.rfid_assigned)"/> / <t t-esc="fmtK(state.data.total_partners)"/> membres
+                </div>
+                <div class="o_ns_db_glow"/>
+            </div>
+
+        </div>
+
+        <!-- ══ BANDE ÉTAT ABONNEMENTS ══════════════════════════════ -->
+        <div class="o_ns_db_health_band">
+            <div class="o_ns_db_hb_label">
+                <i class="fa fa-heartbeat me-2"/>État du parc abonnements
+                — <strong t-esc="fmtK(state.data.total)"/> total
+            </div>
+            <div class="o_ns_db_hb_bar">
+                <div class="o_ns_db_hb_seg o_ns_db_hb_active"
+                     t-attf-style="width:#{state.data.taux_retention}%"
+                     t-attf-title="Actifs #{state.data.taux_retention}%"/>
+                <div class="o_ns_db_hb_seg o_ns_db_hb_paused"
+                     t-attf-style="width:0.5%"
+                     title="En pause"/>
+                <div class="o_ns_db_hb_seg o_ns_db_hb_churn"
+                     t-attf-style="width:#{state.data.taux_churn}%"/>
+            </div>
+            <div class="o_ns_db_hb_legend">
+                <span class="o_ns_db_hbl o_ns_db_hbl--green">
+                    <b t-esc="fmtPct(state.data.taux_retention)"/> Actifs
+                </span>
+                <span class="o_ns_db_hbl o_ns_db_hbl--orange">
+                    <b t-esc="fmtK(state.data.nb_paused)"/> En pause
+                </span>
+                <span class="o_ns_db_hbl o_ns_db_hbl--red">
+                    <b t-esc="fmtPct(state.data.taux_churn)"/> Churned
+                </span>
+            </div>
+        </div>
+
+        <!-- ══ CHARTS ROW ══════════════════════════════════════════ -->
+        <div class="o_ns_db_charts_row">
+
+            <!-- Nouveaux abonnements / mois -->
+            <div class="o_ns_db_card" style="--i:4">
+                <div class="o_ns_db_card_hd">
+                    <span><i class="fa fa-bar-chart me-2"/>Nouveaux abonnements / mois</span>
+                    <span class="o_ns_db_badge">12 mois</span>
+                </div>
+                <div class="o_ns_db_bars">
+                    <t t-foreach="state.data.historique" t-as="h" t-key="h.label">
+                        <div class="o_ns_db_bcol">
+                            <div class="o_ns_db_bwrap">
+                                <div class="o_ns_db_bamount" t-if="h.val > 0" t-esc="fmtK(h.val)"/>
+                                <div t-attf-class="o_ns_db_bar #{h.current ? 'is-current' : ''}"
+                                     t-attf-style="height:#{barPct(h.val)}%"/>
+                            </div>
+                            <div t-attf-class="o_ns_db_blbl #{h.current ? 'is-current' : ''}"
+                                 t-esc="h.short"/>
+                        </div>
+                    </t>
+                </div>
+                <div class="o_ns_db_chart_leg">
+                    <span class="o_ns_db_ldot" style="background:var(--ns-bar-grad)"/> Passés
+                    <span class="o_ns_db_ldot ms-3" style="background:var(--ns-cur-grad)"/> Ce mois
+                </div>
+            </div>
+
+            <!-- Leaderboard clubs -->
+            <div class="o_ns_db_card" style="--i:5">
+                <div class="o_ns_db_card_hd">
+                    <span><i class="fa fa-trophy me-2"/>Leaderboard Clubs</span>
+                    <span class="o_ns_db_badge">actifs</span>
+                </div>
+                <div class="o_ns_db_clubs">
+                    <t t-foreach="state.data.clubs" t-as="cl" t-key="cl.name">
+                        <div class="o_ns_db_club_row">
+                            <div class="o_ns_db_club_pos" t-esc="cl_index + 1"/>
+                            <div class="o_ns_db_club_body">
+                                <div class="o_ns_db_club_top">
+                                    <span class="o_ns_db_club_name" t-esc="cl.name"/>
+                                    <span class="o_ns_db_club_actifs">
+                                        <t t-esc="fmtK(cl.actifs)"/> actifs
+                                    </span>
+                                </div>
+                                <div class="o_ns_db_club_track">
+                                    <div class="o_ns_db_club_fill"
+                                         t-attf-style="width:#{clubBarPct(cl.actifs)}%; background:#{santeColor(cl.sante)}"/>
+                                </div>
+                                <div class="o_ns_db_club_meta">
+                                    <span t-attf-style="color:#{santeColor(cl.sante)}">
+                                        <t t-esc="fmtPct(cl.sante)"/> rétention
+                                    </span>
+                                    <span class="o_ns_db_muted">
+                                        <t t-esc="fmtK(cl.total)"/> total
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ══ MINI STATS ROW ══════════════════════════════════════ -->
+        <div class="o_ns_db_mini_row">
+            <div class="o_ns_db_mini" style="--i:6">
+                <i class="fa fa-times-circle o_ns_db_mini_ico o_ns_db_mini_ico--red"/>
+                <div>
+                    <div class="o_ns_db_mini_val" t-esc="fmtK(state.data.nb_churn)"/>
+                    <div class="o_ns_db_mini_lbl">Churned total</div>
+                </div>
+            </div>
+            <div class="o_ns_db_mini" style="--i:7">
+                <i class="fa fa-pause-circle o_ns_db_mini_ico o_ns_db_mini_ico--orange"/>
+                <div>
+                    <div class="o_ns_db_mini_val" t-esc="state.data.nb_paused"/>
+                    <div class="o_ns_db_mini_lbl">En pause</div>
+                </div>
+            </div>
+            <div class="o_ns_db_mini" style="--i:8">
+                <i class="fa fa-building-o o_ns_db_mini_ico o_ns_db_mini_ico--blue"/>
+                <div>
+                    <div class="o_ns_db_mini_val" t-esc="state.companies.length"/>
+                    <div class="o_ns_db_mini_lbl">Clubs actifs</div>
+                </div>
+            </div>
+            <div class="o_ns_db_mini" style="--i:9">
+                <i class="fa fa-users o_ns_db_mini_ico o_ns_db_mini_ico--purple"/>
+                <div>
+                    <div class="o_ns_db_mini_val" t-esc="fmtK(state.data.total)"/>
+                    <div class="o_ns_db_mini_lbl">Abonnés historique</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </div>
+    </t>
+
+</div>
+</t>
+</templates>

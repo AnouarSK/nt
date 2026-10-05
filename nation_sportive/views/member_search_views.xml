@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<odoo>
+    <record id="action_member_search" model="ir.actions.client">
+        <field name="name">Espace Membres</field>
+        <field name="tag">member_search</field>
+    </record>
+
+    <menuitem
+        id="menu_membre_search_app"
+        name="Membres"
+        web_icon="nation_sportive,static/description/icon_members.svg"
+        action="action_member_search"
+        sequence="5"
+        groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_caissier"/>
+</odoo>

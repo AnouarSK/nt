@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="odz_camera_widget.CameraDialog">
+        <Dialog title.translate="Camera Capture" size="'lg'" footer="false" withBodyPadding="false" contentClass="'cw_dialog_content'">
+
+            <!-- ── ERROR ──────────────────────────────────────────── -->
+            <t t-if="state.errorMsg">
+                <div class="cw_error_pane d-flex flex-column align-items-center justify-content-center text-center p-5">
+                    <i class="fa fa-video-camera fa-4x text-muted mb-3"/>
+                    <p class="text-danger fw-semibold mb-1"><t t-esc="state.errorMsg"/></p>
+                    <p class="text-muted small mb-4">Ensure camera permission is granted and a camera is connected.</p>
+                    <button class="btn btn-primary" t-on-click="() => this._startCamera()">
+                        <i class="fa fa-refresh me-1"/> Retry
+                    </button>
+                </div>
+            </t>
+
+            <!-- ── LIVE CAMERA ────────────────────────────────────── -->
+            <t t-if="!state.errorMsg and state.mode === 'camera'">
+                <div class="cw_camera_wrap">
+                    <video t-ref="video" class="cw_video" autoplay="1" playsinline="1" muted="1"/>
+                    <!-- hidden canvases -->
+                    <canvas t-ref="snapCanvas" class="d-none"/>
+                    <canvas t-ref="editCanvas" class="d-none"/>
+
+                    <div class="cw_live_bar">
+                        <t t-if="state.hasRearCamera">
+                            <button class="btn cw_icon_btn" data-tooltip="Switch Camera" t-on-click="onToggleCamera">
+                                <i class="fa fa-refresh fa-lg"/>
+                            </button>
+                        </t>
+                        <button class="btn cw_shutter_btn" data-tooltip="Capture Photo" t-on-click="onCapture">
+                            <i class="fa fa-camera fa-2x"/>
+                        </button>
+                        <div style="width:44px"/><!-- spacer to centre shutter -->
+                    </div>
+                </div>
+            </t>
+
+            <!-- ── PREVIEW ────────────────────────────────────────── -->
+            <t t-if="!state.errorMsg and state.mode === 'preview'">
+                <div class="cw_preview_wrap">
+                    <canvas t-ref="snapCanvas" class="d-none"/>
+                    <canvas t-ref="editCanvas" class="d-none"/>
+                    <img class="cw_preview_img" t-att-src="state.capturedDataUrl" alt="Captured photo"/>
+                    <div class="cw_preview_bar d-flex flex-column flex-md-row justify-content-center align-items-stretch gap-2 p-3 w-100">
+                        <button class="btn btn-outline-light" t-on-click="onRetake">
+                            <i class="fa fa-repeat me-1"/> Retake
+                        </button>
+                        <button class="btn btn-outline-light" t-on-click="onOpenEdit">
+                            <i class="fa fa-crop me-1"/> Edit / Crop
+                        </button>
+                        <button class="btn btn-success font-weight-bold" t-on-click="onConfirm">
+                            <i class="fa fa-check me-1"/> Use Photo
+                        </button>
+                    </div>
+                </div>
+            </t>
+
+            <!-- ── EDIT / CROP ────────────────────────────────────── -->
+            <t t-if="!state.errorMsg and state.mode === 'edit'">
+                <div class="cw_edit_wrap">
+                    <canvas t-ref="snapCanvas" class="d-none"/>
+
+                    <!-- Interactive crop container -->
+                    <div class="cw_cropper_container" style="height: 400px; width: 100%; background-color: #000;">
+                        <img t-ref="editImage" style="max-width: 100%; display: block;" t-att-src="state.capturedDataUrl" />
+                    </div>
+
+                    <!-- Toolbar -->
+                    <div class="cw_edit_toolbar d-flex flex-column flex-lg-row justify-content-between align-items-stretch align-items-lg-center gap-3 p-3 w-100">
+                        <!-- Edit Controls -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+                            <button class="btn btn-outline-secondary" t-on-click="onZoomOut" data-tooltip="Zoom Out">
+                                <i class="fa fa-search-minus"/>
+                            </button>
+                            <button class="btn btn-outline-secondary" t-on-click="onZoomIn" data-tooltip="Zoom In">
+                                <i class="fa fa-search-plus"/>
+                            </button>
+                            <button class="btn btn-outline-secondary flex-grow-1 flex-md-grow-0" t-on-click="onResetEdit" data-tooltip="Reset Crop">
+                                <i class="fa fa-undo me-1"/>Reset
+                            </button>
+                            <button class="btn btn-outline-secondary flex-grow-1 flex-md-grow-0" t-on-click="onRotate" data-tooltip="Rotate Image">
+                                <i class="fa fa-repeat"/> Rotate
+                            </button>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                            <button class="btn btn-outline-secondary w-100" t-on-click="onRetake">
+                                <i class="fa fa-repeat me-1"/> Retake
+                            </button>
+                            <button class="btn btn-success font-weight-bold w-100" t-on-click="onConfirm">
+                                <i class="fa fa-check me-1"/> Save Photo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+        </Dialog>
+    </t>
+
+</templates>

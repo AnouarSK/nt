@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================
+         Vue KANBAN — meta.campaign
+         ============================ -->
+    <record id="meta_campaign_view_kanban" model="ir.ui.view">
+        <field name="name">meta.campaign.view.kanban</field>
+        <field name="model">meta.campaign</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="statut" sample="1">
+                <field name="name"/>
+                <field name="canal"/>
+                <field name="date"/>
+                <field name="marque"/>
+                <field name="statut"/>
+                <field name="total_leads_count"/>
+                <field name="assigned_leads_count"/>
+                <field name="unassigned_leads_count"/>
+                <field name="nouveau_count"/>
+                <field name="sans_reponse_count"/>
+                <field name="injoignable_count"/>
+                <field name="faux_numero_count"/>
+                <field name="a_rappeler_count"/>
+                <field name="non_interesse_count"/>
+                <field name="interesse_sans_rdv_count"/>
+                <field name="rdv_pris_count"/>
+                <field name="appels_count"/>
+                <field name="visites_count"/>
+                <field name="rdv_count"/>
+                <field name="converti_count"/>
+                <field name="perdu_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="fw-bold fs-5">
+                            <field name="name"/>
+                        </div>
+                        <div class="text-muted small mt-1">
+                            <field name="canal"/> — <field name="date"/>
+                        </div>
+                        <div t-if="record.marque.raw_value" class="small mt-1">
+                            <field name="marque"/>
+                        </div>
+
+                        <!-- Leads -->
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <span class="badge text-bg-secondary">
+                                Total : <field name="total_leads_count"/>
+                            </span>
+                            <span class="badge text-bg-warning">
+                                Non affectés : <field name="unassigned_leads_count"/>
+                            </span>
+                            <span class="badge text-bg-info">
+                                Affectés : <field name="assigned_leads_count"/>
+                            </span>
+                        </div>
+
+                        <!-- Traitement : qualifications Call Center -->
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            <span class="badge text-bg-secondary">
+                                Nouveau : <field name="nouveau_count"/>
+                            </span>
+                            <span class="badge text-bg-warning">
+                                Sans réponse : <field name="sans_reponse_count"/>
+                            </span>
+                            <span class="badge text-bg-warning">
+                                Injoignable : <field name="injoignable_count"/>
+                            </span>
+                            <span class="badge text-bg-danger">
+                                Faux numéro : <field name="faux_numero_count"/>
+                            </span>
+                            <span class="badge text-bg-primary">
+                                À rappeler : <field name="a_rappeler_count"/>
+                            </span>
+                            <span class="badge text-bg-danger">
+                                Non intéressé : <field name="non_interesse_count"/>
+                            </span>
+                            <span class="badge text-bg-info">
+                                Intéressé sans RDV : <field name="interesse_sans_rdv_count"/>
+                            </span>
+                            <span class="badge text-bg-success">
+                                RDV pris : <field name="rdv_pris_count"/>
+                            </span>
+                        </div>
+
+                        <!-- Résultat -->
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            <span class="badge text-bg-success">
+                                Convertis : <field name="converti_count"/>
+                            </span>
+                            <span class="badge text-bg-dark">
+                                Perdus : <field name="perdu_count"/>
+                            </span>
+                        </div>
+
+                        <!-- Activités -->
+                        <div class="d-flex flex-wrap gap-1 mt-1 small text-muted">
+                            <span><field name="appels_count"/> appels</span>
+                            <span>·</span>
+                            <span><field name="visites_count"/> visites</span>
+                            <span>·</span>
+                            <span><field name="rdv_count"/> RDV</span>
+                        </div>
+
+                        <footer class="mt-2">
+                            <field name="statut" widget="badge"
+                                   decoration-warning="statut == 'brouillon'"
+                                   decoration-success="statut == 'cloture'"
+                                   decoration-info="statut == 'actif'"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ============================
+         Vue FORMULAIRE — meta.campaign
+         ============================ -->
+    <record id="meta_campaign_view_form" model="ir.ui.view">
+        <field name="name">meta.campaign.view.form</field>
+        <field name="model">meta.campaign</field>
+        <field name="arch" type="xml">
+            <form string="Campagne Meta">
+                <header>
+                    <button name="action_import_csv"
+                            string="Importer les leads depuis le CSV"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="not fichier"/>
+                    <button name="action_open_assignment_wizard"
+                            string="Affecter les leads"
+                            type="object"
+                            invisible="total_leads_count == 0 or unassigned_leads_count == 0"/>
+                    <button name="action_cancel_assignments"
+                            string="Annuler les affectations"
+                            type="object"
+                            confirm="Annuler toutes les affectations non traitées ? Les pistes CRM associées seront archivées."/>
+                    <field name="statut" widget="statusbar"
+                           statusbar_visible="brouillon,actif,cloture"/>
+                    <button name="action_set_actif"
+                            string="Activer"
+                            type="object"
+                            class="btn-primary"
+                            invisible="statut != 'brouillon'"/>
+                    <button name="action_set_cloture"
+                            string="Clôturer"
+                            type="object"
+                            invisible="statut != 'actif'"/>
+                    <button name="action_set_brouillon"
+                            string="Remettre en brouillon"
+                            type="object"
+                            invisible="statut not in ['actif', 'cloture']"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom de la campagne..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Informations campagne">
+                            <field name="canal"/>
+                            <field name="date"/>
+                            <field name="marque"/>
+                        </group>
+                        <group string="Leads">
+                            <field name="total_leads_count" readonly="1"/>
+                            <field name="unassigned_leads_count" readonly="1"/>
+                            <field name="assigned_leads_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Traitement">
+                            <field name="nouveau_count" readonly="1"/>
+                            <field name="sans_reponse_count" readonly="1"/>
+                            <field name="injoignable_count" readonly="1"/>
+                            <field name="faux_numero_count" readonly="1"/>
+                            <field name="a_rappeler_count" readonly="1"/>
+                            <field name="non_interesse_count" readonly="1"/>
+                            <field name="interesse_sans_rdv_count" readonly="1"/>
+                            <field name="rdv_pris_count" readonly="1"/>
+                            <field name="converti_count" readonly="1"/>
+                            <field name="perdu_count" readonly="1"/>
+                        </group>
+                        <group string="Activités">
+                            <field name="appels_count" readonly="1"/>
+                            <field name="visites_count" readonly="1"/>
+                            <field name="rdv_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Fichier CSV">
+                        <field name="fichier" filename="fichier_name" widget="binary"/>
+                        <field name="fichier_name" invisible="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Lignes leads" name="page_lines">
+                            <field name="line_ids">
+                                <list string="Leads importés"
+                                      decoration-success="affectation_status == 'affecte'">
+                                    <field name="full_name" string="Nom complet"/>
+                                    <field name="phone_number" string="Téléphone"/>
+                                    <field name="email" string="Email"/>
+                                    <field name="votre_ville" string="Ville"/>
+                                    <field name="platform" string="Plateforme" optional="hide"/>
+                                    <field name="ad_name" string="Annonce" optional="hide"/>
+                                    <field name="adset_name" string="Ensemble" optional="hide"/>
+                                    <field name="form_name" string="Formulaire" optional="hide"/>
+                                    <field name="is_organic" string="Organique" optional="hide"/>
+                                    <field name="meta_lead_id" string="ID Meta" optional="hide"/>
+                                    <field name="affectation_status" string="Affectation"
+                                           widget="badge"
+                                           decoration-warning="affectation_status == 'non_affecte'"
+                                           decoration-success="affectation_status == 'affecte'"/>
+                                    <field name="user_id" string="Agent"/>
+                                    <field name="qualification" string="Traitement"
+                                           widget="badge"
+                                           decoration-info="qualification in ('nouveau', 'interesse_sans_rdv')"
+                                           decoration-warning="qualification in ('sans_reponse', 'injoignable', 'a_rappeler')"
+                                           decoration-danger="qualification in ('faux_numero', 'non_interesse')"
+                                           decoration-success="qualification == 'rdv_pris'"/>
+                                    <field name="crm_lead_id" string="Piste CRM"/>
+                                    <button name="action_unassign"
+                                            string="Annuler affectation"
+                                            type="object"
+                                            icon="fa-undo"
+                                            title="Annuler l'affectation et archiver la piste CRM"
+                                            invisible="affectation_status != 'affecte'"
+                                            groups="nation_sportive.group_meta_campaign_manager"
+                                            confirm="Annuler l'affectation de ce lead ? La piste CRM associée sera archivée."/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================
+         Vue LISTE — meta.campaign
+         ============================ -->
+    <record id="meta_campaign_view_list" model="ir.ui.view">
+        <field name="name">meta.campaign.view.list</field>
+        <field name="model">meta.campaign</field>
+        <field name="arch" type="xml">
+            <list string="Campagnes Meta" decoration-muted="statut == 'cloture'">
+                <field name="name" string="Nom"/>
+                <field name="canal" string="Canal"/>
+                <field name="date" string="Date"/>
+                <field name="marque" string="Marque"/>
+                <field name="statut" string="Statut" widget="badge"
+                       decoration-warning="statut == 'brouillon'"
+                       decoration-info="statut == 'actif'"
+                       decoration-success="statut == 'cloture'"/>
+                <field name="total_leads_count" string="Total"/>
+                <field name="unassigned_leads_count" string="Non affectés"/>
+                <field name="assigned_leads_count" string="Affectés"/>
+                <field name="nouveau_count" string="Nouveau"/>
+                <field name="sans_reponse_count" string="Sans réponse"/>
+                <field name="injoignable_count" string="Injoignable"/>
+                <field name="faux_numero_count" string="Faux numéro"/>
+                <field name="a_rappeler_count" string="À rappeler"/>
+                <field name="non_interesse_count" string="Non intéressé"/>
+                <field name="interesse_sans_rdv_count" string="Intéressé sans RDV"/>
+                <field name="rdv_pris_count" string="RDV pris"/>
+                <field name="converti_count" string="Convertis"/>
+                <field name="perdu_count" string="Perdus"/>
+                <field name="appels_count" string="Appels" optional="hide"/>
+                <field name="visites_count" string="Visites" optional="hide"/>
+                <field name="rdv_count" string="RDV" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================
+         Action principale
+         ============================ -->
+    <record id="action_meta_campaign" model="ir.actions.act_window">
+        <field name="name">Campagnes Meta</field>
+        <field name="res_model">meta.campaign</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première campagne publicitaire Meta
+            </p>
+            <p>
+                Créez une campagne, uploadez votre fichier CSV exporté depuis Meta,
+                puis affectez les leads à vos agents call center.
+            </p>
+        </field>
+    </record>
+
+</odoo>

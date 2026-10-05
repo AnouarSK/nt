@@ -1,0 +1,26 @@
+{
+    'name': 'Meta Campaign Manager',
+    'version': '19.0.1.1.0',
+    'summary': 'Gestion des campagnes publicitaires Meta et import de leads CSV',
+    'author': 'KJR TELECOM',
+    'website': 'https://www.kjr-telecom.com',
+    'category': 'CRM',
+    'depends': [
+        'base',
+        'mail',
+        'crm',
+        'nation_sportive',
+    ],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/meta_campaign_views.xml',
+        'views/meta_campaign_line_views.xml',
+        'views/meta_lead_assignment_wizard_views.xml',
+        'views/crm_lead_meta_views.xml',
+        'data/menu_items.xml',
+    ],
+    'license': 'LGPL-3',
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

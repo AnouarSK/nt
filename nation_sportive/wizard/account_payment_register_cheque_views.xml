@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Wizard Enregistrer un paiement : détails du chèque, affichés uniquement
+         quand le journal sélectionné est un journal « Chèque ». -->
+    <record id="account_payment_register_view_form_cheque" model="ir.ui.view">
+        <field name="name">account.payment.register.form.cheque</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <field name="journal_id" position="after">
+                <field name="is_cheque_journal" invisible="1"/>
+                <field name="cheque_bearer_name" invisible="not is_cheque_journal"/>
+                <field name="cheque_number" invisible="not is_cheque_journal"/>
+                <field name="cheque_description" invisible="not is_cheque_journal"/>
+                <field name="cheque_date" invisible="not is_cheque_journal"/>
+            </field>
+        </field>
+    </record>
+</odoo>

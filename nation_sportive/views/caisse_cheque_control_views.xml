@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Liste des paiements par chèque + contrôle à l'échéance -->
+    <record id="account_payment_cheque_list_view" model="ir.ui.view">
+        <field name="name">account.payment.cheque.list</field>
+        <field name="model">account.payment</field>
+        <field name="arch" type="xml">
+            <list string="Chèques"
+                  default_order="cheque_date asc"
+                  decoration-danger="cheque_status == 'impaye'"
+                  decoration-success="cheque_status in ('encaisse', 'regularise') or cheque_controle"
+                  decoration-warning="cheque_status in (False, 'portefeuille') and not cheque_controle and cheque_date and cheque_date &lt;= current_date">
+                <field name="date" string="Date paiement"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="cheque_number"/>
+                <field name="cheque_bearer_name"/>
+                <field name="cheque_date"/>
+                <field name="cheque_status" widget="badge"
+                       decoration-warning="cheque_status == 'portefeuille'"
+                       decoration-success="cheque_status in ('encaisse', 'regularise')"
+                       decoration-danger="cheque_status == 'impaye'"/>
+                <field name="cheque_controle" widget="boolean_toggle" readonly="1"/>
+                <field name="cheque_controle_user_id" optional="hide"/>
+                <field name="cheque_controle_date" optional="hide"/>
+                <button name="action_controler_cheque" type="object" string="Contrôler"
+                        class="btn-primary"
+                        invisible="cheque_controle"
+                        groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+                <button name="action_cheque_encaisser" type="object" string="Encaisser"
+                        class="btn-primary"
+                        invisible="cheque_status not in (False, 'portefeuille')"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                <button name="action_cheque_impaye" type="object" string="Marquer impayé"
+                        class="btn-danger"
+                        confirm="Confirmer que ce chèque est impayé ? L'abonnement lié sera bloqué."
+                        invisible="cheque_status not in (False, 'portefeuille', 'encaisse')"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                <button name="action_cheque_regulariser" type="object" string="Régulariser"
+                        class="btn-secondary"
+                        invisible="cheque_status != 'impaye'"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="account_payment_cheque_search_view" model="ir.ui.view">
+        <field name="name">account.payment.cheque.search</field>
+        <field name="model">account.payment</field>
+        <field name="arch" type="xml">
+            <search string="Chèques">
+                <field name="partner_id"/>
+                <field name="cheque_number"/>
+                <field name="cheque_bearer_name"/>
+                <filter name="a_controler" string="À contrôler" domain="[('cheque_controle', '=', False)]"/>
+                <filter name="echeance_atteinte" string="Échéance atteinte"
+                        domain="[('cheque_controle', '=', False), ('cheque_date', '&lt;=', current_date)]"/>
+                <filter name="controles" string="Contrôlés" domain="[('cheque_controle', '=', True)]"/>
+                <separator/>
+                <filter name="en_portefeuille" string="En portefeuille" domain="[('cheque_status', 'in', (False, 'portefeuille'))]"/>
+                <filter name="encaisses" string="Encaissés" domain="[('cheque_status', '=', 'encaisse')]"/>
+                <filter name="impayes" string="Impayés" domain="[('cheque_status', '=', 'impaye')]"/>
+                <filter name="regularises" string="Régularisés" domain="[('cheque_status', '=', 'regularise')]"/>
+                <separator/>
+                <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_journal" string="Journal" context="{'group_by': 'journal_id'}"/>
+                <filter name="group_cheque_status" string="Statut chèque" context="{'group_by': 'cheque_status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="account_payment_cheque_action" model="ir.actions.act_window">
+        <field name="name">Chèques</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_cheque_journal', '=', True)]</field>
+        <field name="context">{'search_default_a_controler': 1}</field>
+        <field name="search_view_id" ref="account_payment_cheque_search_view"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucun paiement par chèque pour le moment.
+            </p>
+        </field>
+    </record>
+
+    <record id="account_payment_cheque_action_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="account_payment_cheque_list_view"/>
+        <field name="act_window_id" ref="account_payment_cheque_action"/>
+    </record>
+
+    <menuitem id="menu_caisse_cheque" name="Chèques" parent="menu_caisse_root"
+              action="account_payment_cheque_action" sequence="4"
+              groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="subscription_configurator_wizard_view_form" model="ir.ui.view">
+        <field name="name">subscription.configurator.wizard.form</field>
+        <field name="model">subscription.configurator.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Configurateur d'abonnement">
+                <group>
+                    <field name="order_id" invisible="1"/>
+                    <field name="brand_id" options="{'no_create': True}"/>
+                    <field name="offer_type_id" options="{'no_create': True}"/>
+                    <field name="plan_id" options="{'no_create': True}"/>
+                    <field name="variant_id" options="{'no_create': True}"/>
+                    <field name="pack_id" options="{'no_create': True}" placeholder="Optionnel"/>
+                    <field name="list_price"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="add_as_line"/>
+                    <field name="product_id" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_apply" string="Appliquer" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

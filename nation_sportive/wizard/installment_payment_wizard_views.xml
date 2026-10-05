@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="installment_payment_wizard_view_form" model="ir.ui.view">
+        <field name="name">installment.payment.wizard.form</field>
+        <field name="model">installment.payment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Valider l'échéance">
+                <field name="move_line_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="move_id" readonly="1"/>
+                        <field name="partner_id" readonly="1"/>
+                        <field name="date_maturity" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="amount"/>
+                        <field name="payment_date"/>
+                        <field name="journal_id"/>
+                        <field name="payment_method_line_id"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    <field name="previous_payment_info" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_confirm" string="Valider et créer le paiement" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

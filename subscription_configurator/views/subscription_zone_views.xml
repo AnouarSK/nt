@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="subscription_zone_view_tree" model="ir.ui.view">
+        <field name="name">subscription.zone.tree</field>
+        <field name="model">subscription.zone</field>
+        <field name="arch" type="xml">
+            <list string="Zones" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="subscription_zone_view_form" model="ir.ui.view">
+        <field name="name">subscription.zone.form</field>
+        <field name="model">subscription.zone</field>
+        <field name="arch" type="xml">
+            <form string="Zone">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="company_id"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                    <field name="description" placeholder="Description de la zone..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="subscription_zone_action" model="ir.actions.act_window">
+        <field name="name">Zones (salles / espaces)</field>
+        <field name="res_model">subscription.zone</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez les zones (salles, espaces) par club. Vous pourrez les associer aux types d'offre pour définir l'accès dans les abonnements.
+            </p>
+        </field>
+    </record>
+    <!-- Zones sur la fiche société (club) -->
+    <record id="res_company_view_form_zones" model="ir.ui.view">
+        <field name="name">res.company.form.subscription.zones</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='branches']" position="after">
+                <page string="Zones (abonnements)" name="subscription_zones">
+                    <field name="subscription_zone_ids">
+                        <list editable="bottom" create="1" delete="1">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="description" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

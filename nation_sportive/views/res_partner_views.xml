@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extension de la vue recherche client : ajout filtre CIN -->
+    <record id="view_partner_search_cin_nation_sportive" model="ir.ui.view">
+        <field name="name">res.partner.search.cin.nation.sportive</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="cin" string="CIN" filter_domain="[('cin', 'ilike', self)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='customer']" position="before">
+                <filter name="has_cin" string="Avec CIN" domain="[('cin', '!=', False), ('cin', '!=', '')]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Formulaire "création rapide" (popup déclenché en tapant un nouveau nom dans un
+         champ client, ex. sur un devis) : email y était obligatoire en dur, sans tenir
+         compte du groupe Réclamations ni de l'âge — cette vue est distincte du formulaire
+         principal et n'héritait d'aucune de nos règles. -->
+    <record id="view_partner_simple_form_nation_sportive" model="ir.ui.view">
+        <field name="name">res.partner.simplified.form.nation.sportive</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_simple_form"/>
+        <field name="arch" type="xml">
+            <!-- Le radio Individuel/Société natif (company_type) est caché derrière
+                 base.group_no_one (mode développeur) : un utilisateur normal ne pouvait
+                 donc jamais cocher "Société" depuis ce popup — is_company restait
+                 toujours à False, et la fiche tombait à tort sous la règle "particulier"
+                 (date de naissance obligatoire), même pour créer une société.
+                 On expose ici directement is_company (champ stocké) plutôt que de
+                 démasquer company_type : company_type est un champ "inversé" (compute +
+                 inverse), et son inverse (qui met à jour is_company) s'applique APRÈS
+                 la création initiale de l'enregistrement — trop tard pour notre
+                 contrainte @api.constrains('is_company', ...), qui voyait encore
+                 is_company=False à ce moment-là et bloquait quand même. -->
+            <field name="company_type" position="before">
+                <field name="is_company" string="Est une société"/>
+            </field>
+            <field name="email" position="before">
+                <field name="is_reclamations_manager" invisible="1"/>
+                <!-- Réclamations ET Téléconseiller (prospection téléphonique, infos pas
+                     toujours disponibles) peuvent laisser ces champs vides. -->
+                <field name="can_leave_fields_empty" invisible="1"/>
+                <field name="age" invisible="1"/>
+                <!-- Champs obligatoires côté serveur (cf. res_partner._check_required_fields_individual)
+                     mais absents de ce popup simplifié natif : sans eux, la création d'un
+                     particulier depuis ce formulaire échouait toujours, faute de pouvoir
+                     les saisir. -->
+                <field name="birth_date" invisible="is_company"
+                       required="not is_company and not can_leave_fields_empty"/>
+                <field name="cin" string="CIN" invisible="is_company"
+                       required="not is_company and not can_leave_fields_empty and age &gt;= 18"/>
+            </field>
+            <field name="email" position="attributes">
+                <attribute name="required">not is_company and not can_leave_fields_empty and age &gt;= 18</attribute>
+            </field>
+            <field name="phone" position="attributes">
+                <attribute name="required">not is_company and not can_leave_fields_empty and age &gt;= 18</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_partner_form_rfid_nation_sportive" model="ir.ui.view">
+        <field name="name">res.partner.form.rfid.nation.sportive</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <!-- Champs techniques pour le verrouillage des champs sensibles -->
+                <field name="is_reclamations_manager" invisible="1"/>
+                <!-- Réclamations ET Téléconseiller (prospection téléphonique, infos pas
+                     toujours disponibles) peuvent laisser ces champs vides — mais seule
+                     la responsable réclamations peut déverrouiller un champ déjà rempli
+                     (is_reclamations_manager, dans les readonly ci-dessous). -->
+                <field name="can_leave_fields_empty" invisible="1"/>
+                <field name="rfid_code_locked" invisible="1"/>
+                <field name="cin_locked" invisible="1"/>
+                <field name="birth_date_locked" invisible="1"/>
+                <field name="phone_locked" invisible="1"/>
+                <field name="email_locked" invisible="1"/>
+                <field name="image_1920_locked" invisible="1"/>
+                <field name="birth_date" invisible="is_company"
+                       required="not is_company and not can_leave_fields_empty"
+                       readonly="birth_date_locked and not is_reclamations_manager"/>
+                <field name="age" invisible="is_company" readonly="1"/>
+                <field name="civilite" invisible="is_company"/>
+                <field name="cin" invisible="is_company"
+                       required="not is_company and not can_leave_fields_empty and age &gt;= 18"
+                       readonly="cin_locked and not is_reclamations_manager"/>
+                <field name="ns_club_id" string="Club" invisible="is_company" options="{'no_create': True}"/>
+                <field name="telephone_secondaire" invisible="is_company"/>
+                <field name="acquisition_source_id" string="Source d'acquisition"/>
+                <field name="interest_ids" string="Centres d'intérêt" widget="many2many_tags"/>
+                <field name="rfid_code"
+                       readonly="rfid_code_locked and not is_reclamations_manager"/>
+                <field name="rfid_code_date" readonly="1" invisible="not rfid_code"/>
+                <field name="rfid_code_user_id" readonly="1" invisible="not rfid_code"/>
+                <field name="card_printed" readonly="1" invisible="not rfid_code"/>
+                <field name="card_printed_date" readonly="1" invisible="not card_printed"/>
+                <field name="card_printed_user_id" readonly="1" invisible="not card_printed"/>
+            </xpath>
+            <xpath expr="//field[@name='rfid_code']" position="after">
+                <field name="visite_ids" invisible="1"/>
+                <field name="visite_count" invisible="1"/>
+                <field name="card_count" invisible="1"/>
+            </xpath>
+
+            <!-- Verrouillage des champs de base sensibles (email, téléphone, photo) :
+                 `name`-based spec = cible la 1ère occurrence du champ dans le formulaire
+                 (le bloc d'en-tête), sans toucher au sous-formulaire des contacts enfants. -->
+            <field name="email" position="attributes">
+                <attribute name="readonly">email_locked and not is_reclamations_manager</attribute>
+                <attribute name="required">not is_company and not can_leave_fields_empty and age &gt;= 18</attribute>
+            </field>
+            <field name="phone" position="attributes">
+                <attribute name="readonly">phone_locked and not is_reclamations_manager</attribute>
+                <attribute name="required">not is_company and not can_leave_fields_empty and age &gt;= 18</attribute>
+            </field>
+            <field name="image_1920" position="attributes">
+                <attribute name="readonly">image_1920_locked and not is_reclamations_manager</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="readonly">id and name and not is_reclamations_manager</attribute>
+            </field>
+            <field name="first_name" position="attributes">
+                <attribute name="readonly">id and first_name and not is_reclamations_manager</attribute>
+            </field>
+            <field name="last_name" position="attributes">
+                <attribute name="readonly">id and last_name and not is_reclamations_manager</attribute>
+            </field>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_visites" type="object" class="oe_stat_button" icon="fa-sign-in" invisible="not id">
+                    <field name="visite_count" widget="statinfo" string="Visites"/>
+                </button>
+                <button name="action_view_cards" type="object" class="oe_stat_button" icon="fa-id-card" invisible="not id or card_count == 0">
+                    <field name="card_count" widget="statinfo" string="Anciennes cartes"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button type="action" name="%(nation_sportive.action_member_history_popup)d"
+                            string="Historique multi-club" class="btn-secondary" icon="fa-history"
+                            context="{'default_partner_id': id}"
+                            invisible="not id or is_company"
+                            groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management"/>
+                    <button name="action_marquer_entree" type="object" string="Marquer l'entrée" class="btn-primary" icon="fa-sign-in" invisible="not id or is_company"/>
+                    <button name="action_marquer_sortie" type="object" string="Marquer la sortie" class="btn-secondary" icon="fa-sign-out" invisible="not id or is_company"/>
+                    <button name="action_visite_commerciale_membre" type="object" string="Visite Commerciale"
+                            class="btn-primary" icon="fa-calendar"
+                            invisible="not id or is_company"
+                            groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center"/>
+                </header>
+            </xpath>
+
+            <!-- Onglet Historique Prospection -->
+            <xpath expr="//page[@name='internal_notes']" position="before">
+                <page string="Historique Prospection" name="historique_prospection"
+                      invisible="not id or is_company">
+                    <field name="historique_prospection_ids" nolabel="1">
+                        <list string="Historique de prospection" create="0" delete="0"
+                              decoration-bf="relance_ouverte or rdv_status == 'planifie'">
+                            <field name="relance_ouverte" column_invisible="1"/>
+                            <field name="date_visite"/>
+                            <field name="action" widget="badge"
+                                   decoration-success="action == 'visite'"
+                                   decoration-warning="action == 'appel'"
+                                   decoration-info="action == 'email'"
+                                   decoration-danger="action == 'sms'"
+                                   decoration-primary="action == 'rendez_vous'"/>
+                            <field name="qualification"/>
+                            <field name="rdv_status" widget="badge"
+                                   decoration-warning="rdv_status == 'planifie'"
+                                   decoration-success="rdv_status == 'inscrit'"
+                                   decoration-info="rdv_status == 'vni'"
+                                   decoration-danger="rdv_status in ('no_show', 'annule')"
+                                   decoration-muted="rdv_status == 'reporte'"/>
+                            <field name="date_prochain_action" string="Relance / date RDV"/>
+                            <field name="pris_par_id" widget="many2one_avatar_user"/>
+                            <field name="notes"/>
+                            <button name="action_qualifier" type="object" icon="fa-phone"
+                                    title="Qualifier" invisible="action not in ('appel', 'email', 'sms')"/>
+                        </list>
+                    </field>
+                </page>
+                <!-- Onglet Anciennes cartes -->
+                <page string="Anciennes cartes" name="anciennes_cartes"
+                      invisible="not id or is_company">
+                    <field name="card_ids" nolabel="1">
+                        <list string="Anciennes cartes" create="0" delete="0" edit="0">
+                            <field name="rfid_code"/>
+                            <field name="date_edition" string="Date d'édition" widget="datetime"/>
+                            <field name="edited_by_user_id" string="Édité par" widget="many2one_avatar_user"/>
+                            <field name="create_date" string="Date de suppression" widget="datetime"/>
+                            <field name="create_uid" string="Supprimé par" widget="many2one_avatar_user"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

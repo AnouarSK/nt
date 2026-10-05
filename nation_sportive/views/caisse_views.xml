@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Caisse -->
+    <record id="caisse_caisse_view_list" model="ir.ui.view">
+        <field name="name">caisse.caisse.list</field>
+        <field name="model">caisse.caisse</field>
+        <field name="arch" type="xml">
+            <list string="Caisses">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="caisse_caisse_view_form" model="ir.ui.view">
+        <field name="name">caisse.caisse.form</field>
+        <field name="model">caisse.caisse</field>
+        <field name="arch" type="xml">
+            <form string="Caisse">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sessions" name="sessions">
+                            <field name="session_ids" nolabel="1" readonly="1">
+                                <list create="1" delete="0" edit="0">
+                                    <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'closed'"/>
+                                    <field name="user_id"/>
+                                    <field name="date_open"/>
+                                    <field name="date_close"/>
+                                    <field name="amount_open"/>
+                                    <field name="amount_expected" optional="show"/>
+                                    <field name="amount_expected_total" optional="show"/>
+                                    <field name="amount_close"/>
+                                    <field name="difference"/>
+                                    <button name="action_close_wizard" type="object" string="Fermer" icon="fa-times-circle" invisible="state != 'open'" groups="nation_sportive.group_nation_sportive_caissier"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="caisse_caisse_action" model="ir.actions.act_window">
+        <field name="name">Caisses</field>
+        <field name="res_model">caisse.caisse</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez des caisses (ex: Caisse 1, Caisse 2). Chaque caissier ouvre une session sur une caisse, enregistre les mouvements, puis ferme la session.
+            </p>
+        </field>
+    </record>
+
+    <!-- Session -->
+    <record id="caisse_session_view_list" model="ir.ui.view">
+        <field name="name">caisse.session.list</field>
+        <field name="model">caisse.session</field>
+        <field name="arch" type="xml">
+            <list string="Sessions de caisse" decoration-info="state == 'open'" decoration-success="state == 'validated'">
+                <field name="name"/>
+                <field name="caisse_id"/>
+                <field name="user_id"/>
+                <field name="state" widget="badge"/>
+                <field name="date_open"/>
+                <field name="date_close"/>
+                <field name="amount_open"/>
+                <field name="amount_expected" string="Attendu (espèce)"/>
+                <field name="amount_expected_total" string="Total attendu"/>
+                <field name="amount_close"/>
+                <field name="difference"/>
+                <field name="difference_reason" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="caisse_session_view_form" model="ir.ui.view">
+        <field name="name">caisse.session.form</field>
+        <field name="model">caisse.session</field>
+        <field name="arch" type="xml">
+            <form string="Session de caisse">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed,validated" options="{'clickable': '0'}"/>
+                    <button name="action_versement" type="object" string="Versement" class="btn-secondary" invisible="state != 'open'"/>
+                    <button name="action_retrait" type="object" string="Retrait" class="btn-secondary" invisible="state != 'open'"/>
+                    <button name="action_close_wizard" type="object" string="Fermer la caisse" class="btn-primary" invisible="state != 'open'" groups="nation_sportive.group_nation_sportive_caissier"/>
+                    <button name="action_validate" type="object" string="Valider" class="btn-primary" invisible="state != 'closed'" groups="nation_sportive.group_nation_sportive_superviseur_caisse_cloture"/>
+                    <button name="action_recompute_totals" type="object" string="Actualiser les totaux" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_orders" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="sale_order_count == 0">
+                            <field name="sale_order_count" widget="statinfo" string="Devis / Commandes"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="caisse_id"/>
+                            <field name="user_id"/>
+                            <field name="state" widget="badge"/>
+                            <field name="date_open"/>
+                            <field name="date_close" invisible="state == 'open'"/>
+                        </group>
+                        <group>
+                            <field name="amount_open"/>
+                            <field name="amount_expected" string="Montant attendu (espèce)"/>
+                            <field name="amount_expected_total" string="Total attendu"/>
+                            <field name="amount_close" invisible="state == 'open'"/>
+                            <field name="difference" invisible="state == 'open'"/>
+                            <field name="difference_reason" invisible="state == 'open'" placeholder="Explication de l'écart..."/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="sale_order_ids" invisible="1"/>
+                            <field name="sale_order_count" column_invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Montants par journal" name="by_journal">
+                            <div class="alert alert-info" role="alert" invisible="journal_summary_ids">
+                                Les montants sont regroupés par journal (Caisse, Banque, etc.). Cliquez sur <strong>Recalculer par journal</strong> dans l'en-tête si le tableau est vide.
+                            </div>
+                            <field name="journal_summary_ids" nolabel="1">
+                                <list create="0" delete="0" edit="0" string="Récap par journal">
+                                    <field name="journal_display" string="Moyen de paiement"/>
+                                    <field name="amount_in" string="Entrées"/>
+                                    <field name="amount_out" string="Sorties"/>
+                                    <field name="amount_net" string="Solde net"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mouvements" name="movements">
+                            <field name="movement_ids" nolabel="1" readonly="state in ('closed', 'validated')">
+                                <list create="0" delete="1" edit="1">
+                                    <field name="date"/>
+                                    <field name="movement_type" widget="badge" decoration-danger="movement_type == 'out'" decoration-success="movement_type == 'in'"/>
+                                    <field name="journal_id" optional="show"/>
+                                    <field name="payment_method_line_id" optional="hide"/>
+                                    <field name="amount"/>
+                                    <field name="amount_display" string="Montant"/>
+                                    <field name="sale_order_id" optional="show"/>
+                                    <field name="payment_id" optional="hide"/>
+                                    <field name="reason"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="caisse_session_action" model="ir.actions.act_window">
+        <field name="name">Sessions de caisse</field>
+        <field name="res_model">caisse.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Les sessions sont créées lorsqu'un caissier ouvre une caisse. Créez une nouvelle session pour ouvrir une caisse (montant d'ouverture = fonds de caisse initial).
+            </p>
+        </field>
+    </record>
+    <record id="caisse_session_action_all" model="ir.actions.act_window">
+        <field name="name">Toutes les sessions</field>
+        <field name="res_model">caisse.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Search view session -->
+    <record id="caisse_session_view_search" model="ir.ui.view">
+        <field name="name">caisse.session.search</field>
+        <field name="model">caisse.session</field>
+        <field name="arch" type="xml">
+            <search string="Sessions">
+                <field name="name"/>
+                <field name="caisse_id"/>
+                <field name="user_id"/>
+                <filter name="open" string="Ouvertes" domain="[('state', '=', 'open')]"/>
+                <filter name="closed" string="Clôturées" domain="[('state', '=', 'closed')]"/>
+                <filter name="validated" string="Validées" domain="[('state', '=', 'validated')]"/>
+                <separator/>
+                <filter name="my_sessions" string="Mes sessions" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_caisse" string="Caisse" context="{'group_by': 'caisse_id'}"/>
+                    <filter name="group_user" string="Caissier" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Search view mouvements -->
+    <record id="caisse_movement_view_search" model="ir.ui.view">
+        <field name="name">caisse.movement.search</field>
+        <field name="model">caisse.movement</field>
+        <field name="arch" type="xml">
+            <search string="Mouvements de caisse">
+                <field name="reason"/>
+                <field name="session_id"/>
+                <field name="caisse_id"/>
+                <field name="company_id" string="Club"/>
+                <field name="user_id" string="Caissier"/>
+                <field name="sale_order_id"/>
+                <filter name="in" string="Entrées" domain="[('movement_type', '=', 'in')]"/>
+                <filter name="out" string="Sorties" domain="[('movement_type', '=', 'out')]"/>
+                <separator/>
+                <filter name="today" string="Aujourd'hui"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),
+                                 ('date', '&lt;', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <group>
+                    <filter name="group_caisse" string="Caisse" context="{'group_by': 'caisse_id'}"/>
+                    <filter name="group_day" string="Jour" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_journal" string="Journal" context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_session" string="Session" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_caissier" string="Caissier" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!-- Mouvements (liste globale) -->
+    <record id="caisse_movement_view_list" model="ir.ui.view">
+        <field name="name">caisse.movement.list</field>
+        <field name="model">caisse.movement</field>
+        <field name="arch" type="xml">
+            <list string="Mouvements de caisse">
+                <field name="date"/>
+                <field name="session_id"/>
+                <field name="caisse_id"/>
+                <field name="user_id"/>
+                <field name="movement_type" widget="badge" decoration-danger="movement_type == 'out'" decoration-success="movement_type == 'in'"/>
+                <field name="journal_id" optional="show"/>
+                <field name="payment_method_line_id" optional="hide"/>
+                <field name="amount_display" string="Montant" sum="Total"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="payment_id" optional="show"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+    <!-- Détail d'un mouvement (ouvert au clic depuis la liste) -->
+    <record id="caisse_movement_view_form" model="ir.ui.view">
+        <field name="name">caisse.movement.form</field>
+        <field name="model">caisse.movement</field>
+        <field name="arch" type="xml">
+            <form string="Mouvement de caisse">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="amount_display" widget="monetary" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Mouvement">
+                            <field name="date" readonly="1"/>
+                            <field name="movement_type" widget="badge" decoration-danger="movement_type == 'out'" decoration-success="movement_type == 'in'" readonly="1"/>
+                            <field name="reason" readonly="1"/>
+                            <field name="note" readonly="1"/>
+                        </group>
+                        <group string="Caisse / Session">
+                            <field name="caisse_id" readonly="1"/>
+                            <field name="session_id" readonly="1"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Paiement lié">
+                            <field name="journal_id" readonly="1"/>
+                            <field name="payment_method_line_id" readonly="1"/>
+                            <field name="payment_id" readonly="1"/>
+                        </group>
+                        <group string="Vente liée">
+                            <field name="sale_order_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="caisse_movement_action" model="ir.actions.act_window">
+        <field name="name">Mouvements de caisse</field>
+        <field name="res_model">caisse.movement</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_today': 1, 'group_by': ['caisse_id', 'date:day']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Les mouvements de caisse proviennent des abonnements vendus : lorsqu'un paiement est enregistré avec une session de caisse, une entrée est créée automatiquement. Les sorties peuvent être saisies manuellement dans une session ouverte.
+            </p>
+        </field>
+    </record>
+
+    <!-- Wizard fermeture -->
+    <record id="caisse_close_wizard_view_form" model="ir.ui.view">
+        <field name="name">caisse.close.wizard.form</field>
+        <field name="model">caisse.close.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Fermer la caisse">
+                <group>
+                    <field name="session_id" invisible="1"/>
+                    <field name="amount_expected" readonly="1" string="Montant attendu (total)"/>
+                    <field name="amount_close" string="Montant compté (total)"/>
+                    <field name="difference" readonly="1"/>
+                    <field name="difference_reason" placeholder="Ex: erreur de caisse, billet non encaissé..."/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_close" string="Fermer la session" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard versement / retrait -->
+    <record id="caisse_movement_wizard_view_form" model="ir.ui.view">
+        <field name="name">caisse.movement.wizard.form</field>
+        <field name="model">caisse.movement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Versement / Retrait">
+                <group>
+                    <field name="session_id"/>
+                    <field name="movement_type"/>
+                    <field name="amount"/>
+                    <field name="reason"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Valider" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Créer une caisse pour un club -->
+    <record id="create_caisse_wizard_view_form" model="ir.ui.view">
+        <field name="name">create.caisse.wizard.form</field>
+        <field name="model">create.caisse.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Créer une caisse">
+                <group>
+                    <field name="company_id" options="{'no_create': True}" placeholder="Sélectionnez le club..."/>
+                </group>
+                <footer>
+                    <button name="action_create_caisse" string="Créer la caisse" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_create_caisse_wizard" model="ir.actions.act_window">
+        <field name="name">Créer une caisse</field>
+        <field name="res_model">create.caisse.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_company"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('nation_sportive.group_nation_sportive_can_create_caisse'))]"/>
+    </record>
+
+    <!-- Menus : Caisses en premier pour que le clic sur "Caisse" ouvre la liste -->
+    <menuitem id="menu_caisse_root" name="Caisse" sequence="50" web_icon="nation_sportive,static/description/caisse.png" groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+    <menuitem id="menu_caisse_caisse" name="Caisses" parent="menu_caisse_root" action="caisse_caisse_action" sequence="1" groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+    <menuitem id="menu_caisse_session" name="Sessions" parent="menu_caisse_root" action="caisse_session_action" sequence="2" groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+    <menuitem id="menu_caisse_session_all" name="Toutes les sessions" parent="menu_caisse_session" action="caisse_session_action_all" sequence="10" groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+    <menuitem id="menu_caisse_movement" name="Mouvements" parent="menu_caisse_root" action="caisse_movement_action" sequence="3" groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+    <menuitem id="menu_caisse_create_caisse" name="Créer une caisse" parent="menu_caisse_root" action="action_create_caisse_wizard" sequence="20" groups="nation_sportive.group_nation_sportive_can_create_caisse"/>
+</odoo>

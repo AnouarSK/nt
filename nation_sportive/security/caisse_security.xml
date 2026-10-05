@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Restriction : l'utilisateur ne voit que les caisses de ses sociétés (clubs) -->
+        <record id="caisse_caisse_company_rule" model="ir.rule">
+            <field name="name">Caisse : sociétés de l'utilisateur</field>
+            <field name="model_id" ref="model_caisse_caisse"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <!-- Restriction : l'utilisateur ne voit que les sessions des caisses de ses sociétés -->
+        <record id="caisse_session_company_rule" model="ir.rule">
+            <field name="name">Session de caisse : sociétés de l'utilisateur</field>
+            <field name="model_id" ref="model_caisse_session"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <!-- Restriction : l'utilisateur ne voit que les mouvements des sessions de ses sociétés -->
+        <record id="caisse_movement_company_rule" model="ir.rule">
+            <field name="name">Mouvement de caisse : sociétés de l'utilisateur</field>
+            <field name="model_id" ref="model_caisse_movement"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="caisse_session_journal_summary_company_rule" model="ir.rule">
+            <field name="name">Récap journal caisse : sociétés de l'utilisateur</field>
+            <field name="model_id" ref="model_caisse_session_journal_summary"/>
+            <field name="domain_force">[('session_id.company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,13 @@
+/* Reset padding/margin injectés par Odoo dans les rapports PDF carte client */
+body.o_body_pdf,
+body.o_body_pdf.container {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+}
+body.o_body_pdf #wrapwrap,
+body.o_body_pdf main,
+body.o_body_pdf .article {
+    padding: 0 !important;
+    margin: 0 !important;
+}

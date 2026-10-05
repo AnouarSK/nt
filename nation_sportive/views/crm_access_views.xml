@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--
+            Droits CRM enforced via :
+            1. ir.model.access.csv  → perm_write=0 pour groupes lecture/KPI
+               (Odoo rend automatiquement le formulaire readonly si perm_write=0)
+            2. crm_sales_rules.xml  → record rules par société
+            3. crm_lead.xml         → attribut groups= sur les boutons métier
+            4. models/crm_lead_block.py → write() guard pour superviseur_cloture
+               (workaround contradiction implied_id sales_team.group_sale_salesman_all_leads)
+        -->
+    </data>
+</odoo>

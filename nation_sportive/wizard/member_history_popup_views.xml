@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="member_history_popup_view_form" model="ir.ui.view">
+        <field name="name">member.history.popup.form</field>
+        <field name="model">member.history.popup</field>
+        <field name="arch" type="xml">
+            <form string="Historique multi-club">
+                <field name="partner_id" invisible="1"/>
+                <div class="oe_title">
+                    <h1>Historique multi-club</h1>
+                </div>
+                <field name="summary_html" nolabel="1"/>
+                <notebook>
+                    <page string="Devis / Commandes (tous clubs)" name="orders">
+                        <field name="order_line_ids" readonly="1">
+                            <list create="false" edit="false" delete="false" default_order="date_order desc">
+                                <field name="company_id" string="Club"/>
+                                <field name="name"/>
+                                <field name="date_order"/>
+                                <field name="plan_name" string="Plan" optional="show"/>
+                                <field name="start_date" optional="show"/>
+                                <field name="end_date" optional="show"/>
+                                <field name="amount_total" widget="monetary"/>
+                                <field name="subscription_state" optional="show"/>
+                                <field name="state"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Paiements (tous clubs)" name="payments">
+                        <field name="payment_line_ids" readonly="1">
+                            <list create="false" edit="false" delete="false" default_order="date desc">
+                                <field name="company_id" string="Club"/>
+                                <field name="name"/>
+                                <field name="date"/>
+                                <field name="amount" widget="monetary"/>
+                                <field name="journal_name" string="Journal"/>
+                                <field name="state"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+                <footer>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_member_history_popup" model="ir.actions.act_window">
+        <field name="name">Historique multi-club</field>
+        <field name="res_model">member.history.popup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

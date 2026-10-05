@@ -1,0 +1,363 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data>
+
+        <!-- ═══════════════════════════════════════════════════
+             VUE LISTE
+        ═══════════════════════════════════════════════════ -->
+        <record id="historique_prospection_view_tree" model="ir.ui.view">
+            <field name="name">historique.prospection.tree</field>
+            <field name="model">historique.prospection</field>
+            <field name="arch" type="xml">
+                <list string="Historique de prospection" default_order="date_visite desc" create="0">
+                    <field name="date_visite"/>
+                    <field name="lead_id" optional="show"/>
+                    <field name="partner_id" optional="show"/>
+                    <field name="company_id" string="Club"/>
+                    <field name="action" widget="badge"
+                           decoration-success="action == 'visite'"
+                           decoration-warning="action == 'appel'"
+                           decoration-info="action == 'email'"
+                           decoration-danger="action == 'sms'"
+                           decoration-primary="action == 'rendez_vous'"/>
+                    <field name="qualification" optional="show"/>
+                    <field name="rdv_status" widget="badge" optional="show"
+                           decoration-warning="rdv_status == 'planifie'"
+                           decoration-success="rdv_status == 'inscrit'"
+                           decoration-info="rdv_status == 'vni'"
+                           decoration-danger="rdv_status in ('no_show', 'annule')"
+                           decoration-muted="rdv_status == 'reporte'"/>
+                    <field name="date_prochain_action" optional="show"/>
+                    <field name="pris_par_id" optional="show" widget="many2one_avatar_user"/>
+                    <field name="commercial_club_id" optional="hide" widget="many2one_avatar_user"/>
+                    <field name="rdv_type" optional="hide"/>
+                    <field name="rdv_origine" optional="hide"/>
+                    <field name="lead_prospect_source" optional="hide"/>
+                    <field name="sale_order_id" optional="hide"/>
+                    <field name="vendeur_id" optional="hide"/>
+                    <field name="etat" optional="hide" widget="badge"
+                           decoration-success="etat == 'realise'"
+                           decoration-danger="etat == 'annule'"
+                           decoration-muted="etat == 'vni'"/>
+                    <field name="notes" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             VUE FORMULAIRE
+        ═══════════════════════════════════════════════════ -->
+        <record id="historique_prospection_view_form" model="ir.ui.view">
+            <field name="name">historique.prospection.form</field>
+            <field name="model">historique.prospection</field>
+            <field name="arch" type="xml">
+                <form string="Historique de prospection" create="0">
+                    <header>
+                        <button name="action_qualifier" string="Qualifier" type="object"
+                                class="btn-primary"
+                                invisible="action not in ('appel', 'email', 'sms')"/>
+                        <!-- <button name="action_rdv_inscrit" string="Inscrit" type="object"
+                                class="btn-success"
+                                invisible="action != 'rendez_vous' or rdv_status != 'planifie'"/> -->
+                        <button name="action_rdv_vni" string="VNI" type="object"
+                                class="btn-info"
+                                invisible="action != 'rendez_vous' or rdv_status != 'planifie'"/>
+                        <button name="action_rdv_no_show" string="No Show" type="object"
+                                class="btn-danger"
+                                invisible="action != 'rendez_vous' or rdv_status != 'planifie'"/>
+                        <button name="action_rdv_reporter" string="Reporter" type="object"
+                                class="btn-warning"
+                                invisible="action != 'rendez_vous' or rdv_status != 'planifie'"/>
+                        <button name="action_rdv_annule" string="Annuler le RDV" type="object"
+                                class="btn-secondary"
+                                invisible="action != 'rendez_vous' or rdv_status != 'planifie'"
+                                confirm="Annuler ce rendez-vous ?"/>
+                        <button name="action_creer_vente" string="Créer la vente" type="object"
+                                class="btn-primary"
+                                invisible="action != 'rendez_vous' or rdv_status not in ('planifie', 'vni') or sale_order_id"/>
+                        <field name="rdv_status" widget="statusbar"
+                               statusbar_visible="planifie,inscrit,vni,no_show"
+                               invisible="action != 'rendez_vous'"/>
+                        <field name="etat" widget="statusbar"
+                               statusbar_visible="brouillon,realise,annule,vni"
+                               invisible="action == 'rendez_vous'"/>
+                    </header>
+                    <sheet>
+                        <field name="can_edit_owner" invisible="1"/>
+                        <field name="relance_ouverte" invisible="1"/>
+                        <group>
+                            <group string="Contexte">
+                                <field name="lead_id" readonly="1" invisible="not lead_id"/>
+                                <field name="partner_id" readonly="1" invisible="not partner_id"/>
+                                <field name="company_id" readonly="action != 'rendez_vous' or rdv_status != 'planifie'"
+                                       string="Club" options="{'no_create': True}"/>
+                                <field name="date_visite" readonly="1"/>
+                                <field name="pris_par_id" readonly="not can_edit_owner"
+                                       options="{'no_create': True}" widget="many2one_avatar_user"/>
+                                <field name="lead_prospect_source" invisible="not lead_id"/>
+                            </group>
+                            <group string="Action">
+                                <field name="action" readonly="1" widget="badge"
+                                       decoration-success="action == 'visite'"
+                                       decoration-warning="action == 'appel'"
+                                       decoration-info="action == 'email'"
+                                       decoration-danger="action == 'sms'"
+                                       decoration-primary="action == 'rendez_vous'"/>
+                                <field name="qualification" readonly="1"
+                                       invisible="action not in ('appel', 'email', 'sms')"/>
+                                <field name="date_prochain_action" string="Prochaine relance"
+                                       invisible="action == 'rendez_vous'"
+                                       readonly="not relance_ouverte"/>
+                                <field name="statut_supp" readonly="1" invisible="not statut_supp"/>
+                            </group>
+                        </group>
+                        <group string="Rendez-vous club" invisible="action not in ('rendez_vous', 'visite')">
+                            <group>
+                                <field name="date_prochain_action" string="Date / heure RDV"
+                                       invisible="action != 'rendez_vous'"
+                                       readonly="rdv_status != 'planifie'"/>
+                                <field name="rdv_type" readonly="rdv_status != 'planifie'"
+                                       invisible="action != 'rendez_vous'"/>
+                                <field name="rdv_origine" readonly="rdv_status != 'planifie'"
+                                       invisible="action != 'rendez_vous'"/>
+                                <field name="rdv_status" readonly="1" invisible="action != 'visite'"
+                                       string="Résultat visite"/>
+                                <field name="visite_honoree"/>
+                            </group>
+                            <group>
+                                <field name="commercial_club_id" options="{'no_create': True}"
+                                       widget="many2one_avatar_user"/>
+                                <field name="sale_order_id" readonly="1"/>
+                                <field name="vendeur_id" invisible="not sale_order_id"/>
+                                <field name="rdv_reporte_from_id" readonly="1" invisible="not rdv_reporte_from_id"/>
+                            </group>
+                        </group>
+                        <field name="notes" placeholder="Aucune note."/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             VUE RECHERCHE
+        ═══════════════════════════════════════════════════ -->
+        <record id="historique_prospection_view_search" model="ir.ui.view">
+            <field name="name">historique.prospection.search</field>
+            <field name="model">historique.prospection</field>
+            <field name="arch" type="xml">
+                <search string="Historique de prospection">
+                    <field name="lead_id" string="Prospect / Opportunité"/>
+                    <field name="partner_id" string="Membre"/>
+                    <field name="company_id" string="Club"/>
+                    <field name="pris_par_id"/>
+                    <field name="commercial_club_id"/>
+                    <field name="vendeur_id"/>
+                    <field name="notes" string="Notes"/>
+
+                    <!-- Filtre Aujourd'hui activé par défaut via search_default_today -->
+                    <filter name="today" string="Aujourd'hui"
+                            domain="[('date_visite', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                     ('date_visite', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="mine" string="Mes actions" domain="[('pris_par_id', '=', uid)]"/>
+
+                    <separator/>
+                    <filter name="filter_appels" string="Appels" domain="[('action', '=', 'appel')]"/>
+                    <filter name="filter_rdv" string="Rendez-vous" domain="[('action', '=', 'rendez_vous')]"/>
+                    <filter name="filter_visites" string="Visites sans RDV" domain="[('action', '=', 'visite')]"/>
+
+                    <separator/>
+                    <filter name="rdv_a_statuer" string="RDV à statuer"
+                            domain="[('action', '=', 'rendez_vous'), ('rdv_status', '=', 'planifie'),
+                                     ('date_prochain_action', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="relances_ouvertes" string="Relances en attente"
+                            domain="[('relance_ouverte', '=', True)]"/>
+                    <filter name="visite_honoree" string="Visites honorées"
+                            domain="[('visite_honoree', '=', True)]"/>
+
+                    <separator/>
+                    <filter name="filter_realise" string="Abouti" domain="[('etat', '=', 'realise')]"/>
+                    <filter name="filter_annule" string="Non Abouti" domain="[('etat', '=', 'annule')]"/>
+                    <filter name="filter_brouillon" string="À Réaliser" domain="[('etat', '=', 'brouillon')]"/>
+
+                    <separator/>
+                    <filter name="date_visite" string="Date de l'action" date="date_visite"/>
+                    <filter name="date_rdv" string="Date RDV / relance" date="date_prochain_action"/>
+
+                    <group>
+                        <filter name="group_club" string="Club" context="{'group_by': 'company_id'}"/>
+                        <filter name="group_action" string="Action" context="{'group_by': 'action'}"/>
+                        <filter name="group_qualification" string="Qualification" context="{'group_by': 'qualification'}"/>
+                        <filter name="group_rdv_status" string="Statut RDV" context="{'group_by': 'rdv_status'}"/>
+                        <filter name="group_rdv_type" string="Type RDV" context="{'group_by': 'rdv_type'}"/>
+                        <filter name="group_rdv_origine" string="Origine RDV" context="{'group_by': 'rdv_origine'}"/>
+                        <filter name="group_pris_par" string="Pris par" context="{'group_by': 'pris_par_id'}"/>
+                        <filter name="group_commercial" string="Commercial club" context="{'group_by': 'commercial_club_id'}"/>
+                        <filter name="group_vendeur" string="Commercial vendeur" context="{'group_by': 'vendeur_id'}"/>
+                        <filter name="group_source" string="Source du prospect" context="{'group_by': 'lead_prospect_source'}"/>
+                        <filter name="group_etat" string="État" context="{'group_by': 'etat'}"/>
+                        <filter name="group_date" string="Date" context="{'group_by': 'date_visite:day'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             ANALYSE (KPI téléconseillers / RDV)
+        ═══════════════════════════════════════════════════ -->
+        <record id="historique_prospection_view_pivot" model="ir.ui.view">
+            <field name="name">historique.prospection.pivot</field>
+            <field name="model">historique.prospection</field>
+            <field name="arch" type="xml">
+                <pivot string="Analyse prospection" sample="1">
+                    <field name="pris_par_id" type="row"/>
+                    <field name="action" type="col"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="historique_prospection_view_graph" model="ir.ui.view">
+            <field name="name">historique.prospection.graph</field>
+            <field name="model">historique.prospection</field>
+            <field name="arch" type="xml">
+                <graph string="Analyse prospection" type="bar" sample="1">
+                    <field name="pris_par_id"/>
+                    <field name="rdv_status"/>
+                </graph>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             ACTION — filtre Aujourd'hui actif par défaut
+        ═══════════════════════════════════════════════════ -->
+        <record id="action_historique_prospection_today" model="ir.actions.act_window">
+            <field name="name">Historique Prospection</field>
+            <field name="res_model">historique.prospection</field>
+            <field name="view_mode">list,form,pivot,graph</field>
+            <field name="search_view_id" ref="historique_prospection_view_search"/>
+            <field name="context">{'search_default_today': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Aucune visite enregistrée aujourd'hui.
+                </p>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             MENU — sous CRM > Sales
+        ═══════════════════════════════════════════════════ -->
+        <menuitem
+            id="menu_historique_prospection"
+            name="Historique Prospection"
+            parent="crm.crm_menu_sales"
+            action="action_historique_prospection_today"
+            sequence="10"
+            groups="nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management"/>
+
+        <!-- ═══════════════════════════════════════════════════
+             VUE LISTE — Rendez-vous du jour
+        ═══════════════════════════════════════════════════ -->
+        <record id="view_rdv_du_jour_list" model="ir.ui.view">
+            <field name="name">historique.prospection.rdv.list</field>
+            <field name="model">historique.prospection</field>
+            <field name="arch" type="xml">
+                <list string="Rendez-vous" create="0"
+                      default_order="date_prochain_action asc"
+                      decoration-success="rdv_status == 'inscrit'"
+                      decoration-danger="rdv_status in ('no_show', 'annule')"
+                      decoration-muted="rdv_status in ('vni', 'reporte')">
+                    <field name="date_prochain_action" string="Date / heure RDV"/>
+                    <field name="partner_id" string="Membre"/>
+                    <field name="lead_id" string="Prospect"/>
+                    <field name="company_id" string="Club"/>
+                    <field name="rdv_type" optional="show"/>
+                    <field name="rdv_origine" optional="show"/>
+                    <field name="pris_par_id" widget="many2one_avatar_user"/>
+                    <field name="commercial_club_id" widget="many2one_avatar_user" optional="show"/>
+                    <field name="lead_prospect_source" optional="hide"/>
+                    <field name="sale_order_id" optional="hide"/>
+                    <field name="vendeur_id" optional="hide"/>
+                    <field name="notes" string="Notes" optional="show"/>
+                    <field name="rdv_status" widget="badge"
+                           decoration-warning="rdv_status == 'planifie'"
+                           decoration-success="rdv_status == 'inscrit'"
+                           decoration-info="rdv_status == 'vni'"
+                           decoration-danger="rdv_status in ('no_show', 'annule')"
+                           decoration-muted="rdv_status == 'reporte'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             ACTION — Rendez-vous du jour
+             Le filtre "aujourd'hui" est dans le domaine de l'action
+             (datetime est disponible dans ce contexte d'évaluation).
+        ═══════════════════════════════════════════════════ -->
+        <record id="action_rdv_du_jour" model="ir.actions.act_window">
+            <field name="name">Rendez-vous du Jour</field>
+            <field name="res_model">historique.prospection</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_rdv_du_jour_list"/>
+            <field name="search_view_id" ref="historique_prospection_view_search"/>
+            <field name="domain">[('action', '=', 'rendez_vous'), ('date_prochain_action', '&gt;=', (datetime.date.today()).strftime('%Y-%m-%d')), ('date_prochain_action', '&lt;', (datetime.date.today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Aucun rendez-vous prévu aujourd'hui pour ce club.
+                </p>
+            </field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════
+             MENU — Rendez-vous du Jour (visible commercial)
+        ═══════════════════════════════════════════════════ -->
+        <menuitem
+            id="menu_rdv_du_jour"
+            name="Rendez-vous du Jour"
+            parent="crm.crm_menu_sales"
+            action="action_rdv_du_jour"
+            sequence="5"
+            groups="nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_admin_operationnel"/>
+
+        <!-- ═══════════════════════════════════════════════════
+             Tous les rendez-vous (RDV à statuer par défaut)
+        ═══════════════════════════════════════════════════ -->
+        <record id="action_rdv_all" model="ir.actions.act_window">
+            <field name="name">Rendez-vous</field>
+            <field name="res_model">historique.prospection</field>
+            <field name="view_mode">list,form,pivot,graph</field>
+            <field name="view_ids" eval="[Command.clear(),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_rdv_du_jour_list')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('historique_prospection_view_form')})]"/>
+            <field name="search_view_id" ref="historique_prospection_view_search"/>
+            <field name="domain">[('action', '=', 'rendez_vous')]</field>
+            <field name="context">{'search_default_rdv_a_statuer': 1}</field>
+        </record>
+
+        <menuitem
+            id="menu_rdv_all"
+            name="Rendez-vous"
+            parent="crm.crm_menu_sales"
+            action="action_rdv_all"
+            sequence="6"
+            groups="nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_admin_operationnel"/>
+
+        <!-- ═══════════════════════════════════════════════════
+             Reporting — Analyse prospection / RDV (T12, T14)
+        ═══════════════════════════════════════════════════ -->
+        <record id="action_analyse_prospection" model="ir.actions.act_window">
+            <field name="name">Analyse prospection &amp; RDV</field>
+            <field name="res_model">historique.prospection</field>
+            <field name="view_mode">pivot,graph,list,form</field>
+            <field name="search_view_id" ref="historique_prospection_view_search"/>
+            <field name="context">{'search_default_date_visite': 1}</field>
+        </record>
+
+        <menuitem
+            id="menu_analyse_prospection"
+            name="Analyse prospection &amp; RDV"
+            parent="crm.crm_menu_report"
+            action="action_analyse_prospection"
+            sequence="30"
+            groups="nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_meta_campaign_manager"/>
+    </data>
+</odoo>

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Catégorie d'application Nation Sportive -->
+        <record model="ir.module.category" id="module_category_nation_sportive">
+            <field name="name">Nation Sportive</field>
+            <field name="sequence">15</field>
+        </record>
+
+        <!-- Privilèges pour regrouper les rôles dans Paramètres > Utilisateurs -->
+        <record model="res.groups.privilege" id="privilege_nation_sportive_admin">
+            <field name="name">Administration opérationnelle</field>
+            <field name="category_id" ref="module_category_nation_sportive"/>
+            <field name="sequence">1</field>
+        </record>
+        <record model="res.groups.privilege" id="privilege_nation_sportive_caisse">
+            <field name="name">Caisse</field>
+            <field name="category_id" ref="module_category_nation_sportive"/>
+            <field name="sequence">2</field>
+        </record>
+        <record model="res.groups.privilege" id="privilege_nation_sportive_ventes">
+            <field name="name">Ventes / Club</field>
+            <field name="category_id" ref="module_category_nation_sportive"/>
+            <field name="sequence">3</field>
+        </record>
+        <record model="res.groups.privilege" id="privilege_nation_sportive_crm">
+            <field name="name">CRM / Call center</field>
+            <field name="category_id" ref="module_category_nation_sportive"/>
+            <field name="sequence">4</field>
+        </record>
+        <record model="res.groups.privilege" id="privilege_nation_sportive_management">
+            <field name="name">Management</field>
+            <field name="category_id" ref="module_category_nation_sportive"/>
+            <field name="sequence">5</field>
+        </record>
+
+        <!-- Groupe technique : droit de créer des caisses (doit être défini avant Admin et Superviseurs) -->
+        <record id="group_nation_sportive_can_create_caisse" model="res.groups">
+            <field name="name">Peut créer des caisses</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Droit de créer des caisses. Donné à l'Admin et aux Superviseurs caisse. Les Caissiers ne peuvent pas créer de caisse.</field>
+        </record>
+
+        <!-- ========== ADMIN opérationnel (DSI) ========== -->
+        <record id="group_nation_sportive_admin_operationnel" model="res.groups">
+            <field name="name">Administrateur opérationnel (DSI)</field>
+            <field name="sequence">10</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_admin"/>
+            <field name="implied_ids" eval="[
+                (4, ref('base.group_user')),
+                (4, ref('base.group_erp_manager')),
+                (4, ref('product.group_product_manager')),
+                (4, ref('sales_team.group_sale_salesman_all_leads')),
+                (4, ref('nation_sportive.group_nation_sportive_can_create_caisse')),
+            ]"/>
+            <field name="comment">Création des utilisateurs et affectation des accès. Modification des catalogues produits / offres / options. Consultation des ventes.</field>
+        </record>
+
+        <!-- ========== Caissier (Club) — 1 point de vente ========== -->
+        <record id="group_nation_sportive_caissier" model="res.groups">
+            <field name="name">Caissier (Club)</field>
+            <field name="sequence">20</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_caisse"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman')), (4, ref('account.group_account_invoice'))]"/>
+            <field name="comment">Encaisser, créer des fiches prospects, effectuer des ventes, clôturer la caisse, créer des réclamations, éditer des cartes clients, visite commerciale. Comptabilité / Facturation. Consultation fiche membre par recherche uniquement. Inclut Ventes / Utilisateur : mes documents. → Attribution d'un seul point de vente.</field>
+        </record>
+
+        <!-- ========== Superviseur caisse (Siège) — Jarmouni — Tous les points de vente ========== -->
+        <record id="group_nation_sportive_superviseur_caisse_cloture" model="res.groups">
+            <field name="name">Superviseur caisse (Siège) – Clôture / Rapprochement</field>
+            <field name="sequence">30</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_caisse"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman_all_leads')), (4, ref('nation_sportive.group_nation_sportive_can_create_caisse'))]"/>
+            <field name="comment">Journaux de clôture de caisse par club, détail des ventes par clôture, impressions des clôtures, rapprochement ventes / encaissements, régularisation des impayés, annulation des paiements suite à impayé. Inclut Ventes / Utilisateur : tous les documents. → Tous les points de vente.</field>
+        </record>
+
+        <!-- ========== Superviseur caisse (Siège) — Kenza — Tous les points de vente ========== -->
+        <record id="group_nation_sportive_superviseur_caisse_reclamations" model="res.groups">
+            <field name="name">Superviseur caisse (Siège) – Réclamations membres</field>
+            <field name="sequence">31</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_caisse"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('nation_sportive.group_nation_sportive_can_create_caisse'))]"/>
+            <field name="comment">Traiter les réclamations fiches membres : modification des infos avec justificatif, suppression photo, suppression Tag RFID pour réimprimer une nouvelle carte. → Tous les points de vente.</field>
+        </record>
+
+        <!-- ========== Superviseur caisse (Siège) — Kenza — Tous les points de vente ========== -->
+        <record id="group_nation_sportive_controle_caisse" model="res.groups">
+            <field name="name">Controle  caisse (Siège)</field>
+            <field name="sequence">31</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_caisse"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+            <field name="comment">Contrôle des caisses. → Tous les points de vente.</field>
+        </record>
+
+        <!-- ========== Manager — 1 point de vente ========== -->
+        <record id="group_nation_sportive_manager" model="res.groups">
+            <field name="name">Manager (Club)</field>
+            <field name="sequence">40</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_ventes"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('account.group_account_invoice'))]"/>
+            <field name="comment">Accès aux KPIs de son club. Comptabilité / Facturation. → Attribution d'un point de vente.</field>
+        </record>
+
+        <!-- ========== Commercial — 1 point de vente ========== -->
+        <record id="group_nation_sportive_commercial" model="res.groups">
+            <field name="name">Commercial</field>
+            <field name="sequence">50</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_ventes"/>
+            <field name="implied_ids" eval="[(6, 0, [ref('base.group_user'), ref('sales_team.group_sale_salesman_all_leads')])]"/>
+            <field name="comment">Liste des prospects globale, consultation fiche membre par recherche, visite commerciale, création de fiche prospect, gestion CRM (ses propres opportunités/pistes). Ventes : mes documents. → Attribution d'un point de vente.</field>
+        </record>
+
+        <!-- ========== Responsable Campagnes Meta — Siège ========== -->
+        <record id="group_meta_campaign_manager" model="res.groups">
+            <field name="name">Responsable Campagnes Meta</field>
+            <field name="sequence">55</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_crm"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Création et gestion des campagnes publicitaires Meta. Import des leads CSV. Affectation des leads aux agents call center.</field>
+        </record>
+
+        <!-- ========== Consultant Campagnes Meta (lecture seule) — Siège ========== -->
+        <record id="group_meta_campaign_user" model="res.groups">
+            <field name="name">Consultant Campagnes Meta</field>
+            <field name="sequence">56</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_crm"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Consultation des campagnes et leads Meta en lecture seule. Aucune création ni modification possible.</field>
+        </record>
+
+        <!-- ========== Téléconseiller — Siège ========== -->
+        <record id="group_nation_sportive_teleconseiller" model="res.groups">
+            <field name="name">Téléconseiller</field>
+            <field name="sequence">60</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_crm"/>
+            <field name="implied_ids" eval="[(6, 0, [ref('base.group_user'), ref('sales_team.group_sale_salesman')])]"/>
+            <field name="comment">Accès prospects globale, accès lecture membre, créer des fiches prospects, créer et qualifier les RDV. → Attribution au siège.</field>
+        </record>
+
+        <!-- ========== Superviseur call center — Siège ========== -->
+        <record id="group_nation_sportive_superviseur_call_center" model="res.groups">
+            <field name="name">Superviseur call center</field>
+            <field name="sequence">70</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_crm"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Accès prospects globale, accès lecture membre, créer des campagnes de prospection, attribuer les leads aux TC, dashboards KPIs CRM, suivi des statuts de connexion des TC. → Attribution au siège.</field>
+        </record>
+
+        <!-- ========== Resp Régional — Plusieurs points de vente ========== -->
+        <record id="group_nation_sportive_resp_regional" model="res.groups">
+            <field name="name">Responsable régional</field>
+            <field name="sequence">80</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_management"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Dashboard KPI vente. → Attribution de plusieurs points de vente.</field>
+        </record>
+
+        <!-- ========== Directeur des ventes — Tous les points de vente ========== -->
+        <record id="group_nation_sportive_directeur_ventes" model="res.groups">
+            <field name="name">Directeur des ventes</field>
+            <field name="sequence">90</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_management"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Dashboards KPIs Vente et CRM, définition des objectifs par club et par commercial. → Tous les points de vente.</field>
+        </record>
+
+        <!-- ========== Top Management — Lecture seule dashboards ========== -->
+        <record id="group_nation_sportive_top_management" model="res.groups">
+            <field name="name">Top Management (Dashboards)</field>
+            <field name="sequence">100</field>
+            <field name="privilege_id" ref="privilege_nation_sportive_management"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Dashboards en lecture de tous les KPIs.</field>
+        </record>
+    </data>
+</odoo>

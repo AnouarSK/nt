@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Marques -->
+        <record id="brand_city_club" model="subscription.brand">
+            <field name="name">City Club</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="brand_unique_fitness" model="subscription.brand">
+            <field name="name">Unique Fitness</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="brand_ufc_gym" model="subscription.brand">
+            <field name="name">UFC Gym</field>
+            <field name="sequence">3</field>
+        </record>
+
+        <!-- Types d'offre -->
+        <record id="offer_type_local" model="subscription.offer.type">
+            <field name="name">Local</field>
+            <field name="code">local</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="offer_type_multiclub" model="subscription.offer.type">
+            <field name="name">Multiclub</field>
+            <field name="code">multiclub</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="offer_type_ufc_card" model="subscription.offer.type">
+            <field name="name">UFC Card / 12 mois (UFC + CC)</field>
+            <field name="code">ufc_card</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="offer_type_unique_card" model="subscription.offer.type">
+            <field name="name">Unique Card / 12 mois (UFC + CC + UN)</field>
+            <field name="code">unique_card</field>
+            <field name="sequence">11</field>
+        </record>
+        <record id="offer_type_champion_card" model="subscription.offer.type">
+            <field name="name">Champion Card (UFC + CC + UN)</field>
+            <field name="code">champion_card</field>
+            <field name="sequence">12</field>
+        </record>
+
+        <!-- Durées -->
+        <record id="duration_1_week" model="subscription.duration">
+            <field name="name">1 semaine</field>
+            <field name="code">1_week</field>
+            <field name="duration_months">0.25</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="duration_1_month" model="subscription.duration">
+            <field name="name">1 mois</field>
+            <field name="code">1_month</field>
+            <field name="duration_months">1</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="duration_3_months" model="subscription.duration">
+            <field name="name">3 mois</field>
+            <field name="code">3_months</field>
+            <field name="duration_months">3</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="duration_12_months" model="subscription.duration">
+            <field name="name">12 mois</field>
+            <field name="code">12_months</field>
+            <field name="duration_months">12</field>
+            <field name="sequence">4</field>
+        </record>
+        <record id="duration_24_months" model="subscription.duration">
+            <field name="name">24 mois</field>
+            <field name="code">24_months</field>
+            <field name="duration_months">24</field>
+            <field name="sequence">5</field>
+        </record>
+
+        <!-- Variantes -->
+        <record id="variant_standard" model="subscription.variant">
+            <field name="name">Standard</field>
+            <field name="code">standard</field>
+            <field name="variant_type">standard</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="variant_trial" model="subscription.variant">
+            <field name="name">Séance d'essai</field>
+            <field name="code">trial</field>
+            <field name="variant_type">trial</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="variant_family" model="subscription.variant">
+            <field name="name">Famille (4 personnes)</field>
+            <field name="code">family</field>
+            <field name="variant_type">family</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="variant_kids_3" model="subscription.variant">
+            <field name="name">Kids 3 mois</field>
+            <field name="code">kids_3</field>
+            <field name="variant_type">kids</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="variant_kids_6" model="subscription.variant">
+            <field name="name">Kids 6 mois</field>
+            <field name="code">kids_6</field>
+            <field name="variant_type">kids</field>
+            <field name="sequence">11</field>
+        </record>
+        <record id="variant_kids_12" model="subscription.variant">
+            <field name="name">Kids 12 mois</field>
+            <field name="code">kids_12</field>
+            <field name="variant_type">kids</field>
+            <field name="sequence">12</field>
+        </record>
+        <record id="variant_kids_24" model="subscription.variant">
+            <field name="name">Kids 24 mois</field>
+            <field name="code">kids_24</field>
+            <field name="variant_type">kids</field>
+            <field name="sequence">13</field>
+        </record>
+
+        <!--
+            Grille de prix : les exemples ci-dessous utilisaient subscription.duration.
+            Désormais le champ est plan_id (sale.subscription.plan).
+            Créez vos plans d'abonnement via Abonnements > Configuration > Plans,
+            puis remplissez la grille de prix via le menu Configurateur > Grille de prix.
+        -->
+
+        <!-- Options (exemples) -->
+        <record id="option_coaching_10" model="subscription.option">
+            <field name="name">Carnet coaching 10 séances</field>
+            <field name="option_type">coaching</field>
+            <field name="list_price">2000</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="option_coaching_20" model="subscription.option">
+            <field name="name">Carnet coaching 20 séances</field>
+            <field name="option_type">coaching</field>
+            <field name="list_price">3000</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="option_insurance_cc" model="subscription.option">
+            <field name="name">Assurance City Club</field>
+            <field name="option_type">insurance</field>
+            <field name="list_price">100</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="option_card_reprint" model="subscription.option">
+            <field name="name">Réédition de carte</field>
+            <field name="option_type">card_reprint</field>
+            <field name="list_price">100</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="option_transfer" model="subscription.option">
+            <field name="name">Transfert</field>
+            <field name="option_type">transfer</field>
+            <field name="list_price">400</field>
+            <field name="sequence">30</field>
+        </record>
+    </data>
+</odoo>

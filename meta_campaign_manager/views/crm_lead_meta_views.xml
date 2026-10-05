@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_meta_submissions" model="ir.ui.view">
+        <field name="name">crm.lead.form.meta.submissions</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='suivi_call_center']//field[@name='submission_count']" position="before">
+                <field name="meta_campaign_id" readonly="1"/>
+            </xpath>
+            <xpath expr="//page[@name='suivi_call_center']" position="after">
+                <page string="Soumissions Meta" name="meta_submissions" invisible="not meta_line_ids">
+                    <field name="meta_line_ids" nolabel="1" readonly="1">
+                        <list string="Soumissions Meta" create="0" delete="0" edit="0">
+                            <field name="created_time"/>
+                            <field name="create_date" string="Importé le" optional="hide"/>
+                            <field name="campaign_id"/>
+                            <field name="campaign_name" optional="show"/>
+                            <field name="ad_name" optional="show"/>
+                            <field name="form_name" optional="show"/>
+                            <field name="platform" optional="show"/>
+                            <field name="full_name" optional="hide"/>
+                            <field name="phone_number" optional="hide"/>
+                            <field name="email" optional="hide"/>
+                            <field name="user_id" string="Agent"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_search_meta" model="ir.ui.view">
+        <field name="name">crm.lead.search.meta</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="meta_campaign_id"/>
+                <group>
+                    <filter name="ns_group_meta_campaign" string="Campagne Meta" context="{'group_by': 'meta_campaign_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_view_search_leads_meta" model="ir.ui.view">
+        <field name="name">crm.lead.search.leads.meta</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="meta_campaign_id"/>
+                <group>
+                    <filter name="ns_group_meta_campaign" string="Campagne Meta" context="{'group_by': 'meta_campaign_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="historique_prospection_view_search_meta" model="ir.ui.view">
+        <field name="name">historique.prospection.search.meta</field>
+        <field name="model">historique.prospection</field>
+        <field name="inherit_id" ref="nation_sportive.historique_prospection_view_search"/>
+        <field name="arch" type="xml">
+            <field name="vendeur_id" position="after">
+                <field name="lead_meta_campaign_id"/>
+            </field>
+            <filter name="group_source" position="after">
+                <filter name="group_meta_campaign" string="Campagne Meta" context="{'group_by': 'lead_meta_campaign_id'}"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

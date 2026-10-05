@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_caisse_suivi">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="padding-left:12mm;padding-right:12mm;">
+                        <h2 style="margin-bottom:2px;">Suivi de caisse</h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Caisse :</strong> <span t-field="doc.caisse_id.name"/><br/>
+                                <strong>Société :</strong> <span t-field="doc.company_id.name"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Période :</strong>
+                                du <span t-field="doc.date_from"/> au <span t-field="doc.date_to"/>
+                            </div>
+                        </div>
+
+                        <!-- ── Synthèse ── -->
+                        <table class="table table-sm table-bordered" style="width:100%;margin-bottom:16px;">
+                            <tr style="background-color:#f2f2f2;">
+                                <th>Chiffre d'affaires vendu<br/><small>(devis confirmés)</small></th>
+                                <th>Total encaissé<br/><small>(paiements)</small></th>
+                                <th class="text-end">Total entrées</th>
+                                <th class="text-end">Total sorties</th>
+                                <th class="text-end">Solde net</th>
+                            </tr>
+                            <tr>
+                                <td><strong><span t-out="doc.total_ca_vendu" t-options="{'widget': 'float', 'precision': 2}"/></strong></td>
+                                <td><strong><span t-out="doc.total_encaisse" t-options="{'widget': 'float', 'precision': 2}"/></strong></td>
+                                <td class="text-end"><span t-out="doc.total_in" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                <td class="text-end"><span t-out="doc.total_out" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                <td class="text-end"><span t-out="doc.total_net" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- ── Détail par moyen de paiement ── -->
+                        <h4>Encaissements par moyen de paiement</h4>
+                        <table class="table table-sm table-bordered" style="width:100%;margin-bottom:16px;">
+                            <thead>
+                                <tr style="background-color:#f2f2f2;">
+                                    <th>Moyen de paiement</th>
+                                    <th class="text-end">Nombre</th>
+                                    <th class="text-end">Montant encaissé</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.method_line_ids" t-as="ml">
+                                    <td><span t-field="ml.method_name"/></td>
+                                    <td class="text-end"><span t-esc="ml.count"/></td>
+                                    <td class="text-end"><span t-out="ml.amount" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                </tr>
+                                <tr style="font-weight:bold;">
+                                    <td>Total</td>
+                                    <td class="text-end"><span t-esc="doc.payment_count"/></td>
+                                    <td class="text-end"><span t-out="doc.total_encaisse" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- ── Encaissements ── -->
+                        <h4>Encaissements (<span t-esc="doc.payment_count"/>)</h4>
+                        <table class="table table-sm table-bordered" style="width:100%;margin-bottom:16px;">
+                            <thead>
+                                <tr style="background-color:#f2f2f2;">
+                                    <th>Référence</th>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th class="text-end">Montant</th>
+                                    <th>Journal</th>
+                                    <th>État</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.payment_ids" t-as="p">
+                                    <td><span t-field="p.name"/></td>
+                                    <td><span t-field="p.date"/></td>
+                                    <td><span t-field="p.partner_id.name"/></td>
+                                    <td class="text-end"><span t-out="p.amount" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td><span t-field="p.journal_id.name"/></td>
+                                    <td><span t-field="p.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- ── Ventes payées ── -->
+                        <h4>Ventes payées (<span t-esc="doc.order_count"/>)</h4>
+                        <table class="table table-sm table-bordered" style="width:100%;">
+                            <thead>
+                                <tr style="background-color:#f2f2f2;">
+                                    <th>Référence</th>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th class="text-end">Total TTC</th>
+                                    <th>État</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.order_ids" t-as="o">
+                                    <td><span t-field="o.name"/></td>
+                                    <td><span t-field="o.date_order"/></td>
+                                    <td><span t-field="o.partner_id.name"/></td>
+                                    <td class="text-end"><span t-out="o.amount_total" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td><span t-field="o.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_caisse_suivi" model="ir.actions.report">
+        <field name="name">Suivi de caisse</field>
+        <field name="model">caisse.suivi.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nation_sportive.report_caisse_suivi</field>
+        <field name="report_file">nation_sportive.report_caisse_suivi</field>
+        <field name="print_report_name">'Suivi_caisse_%s' % ((object.caisse_id.name or 'caisse').replace('/', '-'))</field>
+    </record>
+
+</odoo>

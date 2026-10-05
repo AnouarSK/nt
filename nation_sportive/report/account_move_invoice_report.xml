@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rapport PDF facture : "Tax ID" → "ICE" (le champ vat contient l'IF marocain,
+         mais l'étiquette générique Odoo doit s'afficher "ICE" sur ce rapport uniquement ;
+         ne touche pas à res.country.vat_label, qui impacterait tous les écrans/rapports). -->
+    <template id="report_invoice_document_tax_id_label" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='partner_vat_address_not_same_as_shipping']/t[@t-else]" position="replace">
+            <t t-else="">ICE</t>
+        </xpath>
+        <xpath expr="//div[@id='partner_vat_address_same_as_shipping']/t[@t-else]" position="replace">
+            <t t-else="">ICE</t>
+        </xpath>
+        <xpath expr="//div[@id='partner_vat_no_shipping']/t[@t-else]" position="replace">
+            <t t-else="">ICE</t>
+        </xpath>
+    </template>
+</odoo>

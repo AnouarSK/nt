@@ -1,0 +1,19 @@
+Odoo Proprietary License v1.0
+
+This software and associated files (the "Software") may only be used (executed,
+modified, executed after modifications) if you have purchased a valid license
+from the authors, typically via Odoo Apps, or if you have received a written
+agreement from the authors of the Software (see the COPYRIGHT file).
+
+You may develop Odoo modules that use the Software as a library (typically
+by depending on it, dictating its execution, and leveraging its facilities),
+but you may not distribute the Software, or any derivative works of the
+Software, inside or alongside your modules.
+
+You may distribute pure derivative works of the Software (i.e. modifications
+of the Software, without the rest of the Software) to a party who already
+has a valid license for the Software.
+
+If you have questions regarding this license, or if you need to purchase a
+valid license, please contact the authors at the contact details provided
+in the manifest file.

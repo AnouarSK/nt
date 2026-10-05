@@ -1,0 +1,395 @@
+/* =============================================================
+   Nation Sportive — Signature Wizard & Pad Styles
+   ============================================================= */
+
+/* ---- Dialog sizing ---- */
+.ns-sig-form.o_form_view {
+    min-height: 600px;
+}
+
+/* Force larger dialog — plus grand pour accueillir le contenu du contrat */
+.modal-dialog:has(.ns-sig-form) {
+    max-width: 860px !important;
+    width: 96vw;
+}
+
+/* ---- Contract reader ---- */
+.ns-contract-reader {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.ns-contract-reader-header {
+    background: linear-gradient(90deg, #0f3460, #16213e);
+    color: white;
+    padding: 10px 18px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    letter-spacing: 0.3px;
+}
+
+.ns-contract-reader-body {
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 20px 24px;
+    background: #fafafa;
+    border-bottom: 1px solid #dee2e6;
+    scroll-behavior: smooth;
+}
+
+/* Scrollbar stylée */
+.ns-contract-reader-body::-webkit-scrollbar {
+    width: 6px;
+}
+.ns-contract-reader-body::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+.ns-contract-reader-body::-webkit-scrollbar-thumb {
+    background: #0f3460;
+    border-radius: 3px;
+}
+
+.ns-contract-reader-footer {
+    background: #e8f4fd;
+    color: #0f3460;
+    padding: 9px 18px;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+/* ---- Header ---- */
+.ns-sig-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #0f3460 0%, #16213e 60%, #1a1a2e 100%);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(15, 52, 96, 0.3);
+}
+
+.ns-sig-brand {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.ns-sig-clubname {
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 3px;
+}
+
+.ns-sig-header-right {
+    text-align: right;
+}
+
+.ns-sig-ref {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+}
+
+.ns-sig-ref .ns-sig-value {
+    font-weight: 700;
+    color: #64b5f6;
+    font-size: 1rem;
+}
+
+/* ---- Summary cards ---- */
+.ns-sig-summary {
+    background: #f8f9fb;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+}
+
+.ns-sig-summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.ns-sig-summary-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
+}
+
+.ns-sig-summary-item:hover {
+    box-shadow: 0 2px 8px rgba(15,52,96,0.1);
+}
+
+.ns-sig-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+    margin-top: 2px;
+}
+
+.ns-sig-item-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.ns-sig-item-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.ns-sig-price-value {
+    color: #0f3460 !important;
+    font-size: 1.1rem !important;
+}
+
+.ns-sig-currency {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-left: 3px;
+    vertical-align: super;
+    font-weight: 600;
+}
+
+.ns-sig-dates-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: #475569;
+    flex-wrap: wrap;
+}
+
+.ns-sig-date-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ns-sig-label {
+    font-weight: 600;
+    color: #64748b;
+    font-size: 0.78rem;
+}
+
+.ns-sig-date-value {
+    font-weight: 600;
+    color: #0f3460;
+}
+
+.ns-sig-date-sep {
+    color: #cbd5e1;
+    font-weight: 700;
+    padding: 0 4px;
+}
+
+/* ---- Legal mention ---- */
+.ns-sig-mention {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 0.82rem;
+    color: #78350f;
+    line-height: 1.6;
+}
+
+.ns-sig-mention p {
+    margin: 0;
+}
+
+/* ---- Signature zone wrapper ---- */
+.ns-sig-zone-wrapper {
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 16px rgba(15, 52, 96, 0.07);
+}
+
+.ns-sig-zone-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 18px;
+}
+
+.ns-sig-pen-icon {
+    font-size: 1.3rem;
+}
+
+.ns-sig-zone-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #0f3460;
+    letter-spacing: 0.5px;
+}
+
+.ns-sig-zone-subtitle {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-style: italic;
+    margin-left: auto;
+}
+
+/* ---- Signature pad canvas ---- */
+.ns-sigpad-container {
+    position: relative;
+    background: #fff;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    min-height: 220px;
+}
+
+.ns-sigpad-canvas {
+    display: block;
+    width: 100%;
+    height: 220px;
+    touch-action: none;
+}
+
+/* Guide line at 80% height */
+.ns-sigpad-line {
+    position: absolute;
+    bottom: 52px;
+    left: 5%;
+    right: 5%;
+    height: 1px;
+    background: #e2e8f0;
+    pointer-events: none;
+}
+
+/* "Signez ici" hint overlay */
+.ns-sigpad-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -60%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.ns-sigpad-hint-icon {
+    font-size: 2.5rem;
+    opacity: 0.2;
+}
+
+.ns-sigpad-hint-text {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.ns-sigpad--drawing .ns-sigpad-hint {
+    opacity: 0;
+}
+
+/* Controls bar below canvas */
+.ns-sigpad-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #f8fafc;
+    border-top: 1px solid #e9ecef;
+}
+
+.ns-sigpad-clear-btn {
+    background: transparent;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.ns-sigpad-clear-btn:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+}
+
+.ns-sigpad-status {
+    font-size: 0.8rem;
+    color: #16a34a;
+    font-weight: 600;
+}
+
+/* ---- Footer buttons ---- */
+.ns-sig-btn-confirm {
+    background: linear-gradient(135deg, #0f3460, #16213e) !important;
+    border: none !important;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    padding: 10px 24px !important;
+}
+
+.ns-sig-btn-confirm:hover {
+    background: linear-gradient(135deg, #1e4e8c, #0f3460) !important;
+    box-shadow: 0 4px 12px rgba(15, 52, 96, 0.4) !important;
+}
+
+.ns-sig-btn-print {
+    padding: 10px 20px !important;
+}
+
+/* ---- Responsive (tablet portrait) ---- */
+@media (max-width: 640px) {
+    .ns-sig-summary-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .ns-sig-brand {
+        font-size: 1rem;
+        letter-spacing: 2px;
+    }
+    .ns-sigpad-canvas {
+        height: 180px;
+    }
+}
+
+/* ---- Signed badge on sale order form ---- */
+.ns-contract-signed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid #86efac;
+}

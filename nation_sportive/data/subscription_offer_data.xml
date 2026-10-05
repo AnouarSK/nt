@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ====================================================================
+             OFFRES LOCAL
+             ==================================================================== -->
+        <record id="offer_local_std_12m" model="subscription.offer">
+            <field name="name">Local Standard 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_std"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">10</field>
+        </record>
+        <record id="offer_local_std_24m" model="subscription.offer">
+            <field name="name">Local Standard 24 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_std"/>
+            <field name="plan_id" ref="plan_24_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">11</field>
+        </record>
+
+        <record id="offer_local_essai_1m" model="subscription.offer">
+            <field name="name">Séance d'essai 1 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_essai"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="sequence">15</field>
+        </record>
+
+        <record id="offer_local_famille_12m" model="subscription.offer">
+            <field name="name">Local Famille 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_famille"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="offer_local_kids_12m" model="subscription.offer">
+            <field name="name">Local Kids 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_kids"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">25</field>
+        </record>
+
+        <!-- ====================================================================
+             OFFRES MULTICLUB
+             ==================================================================== -->
+        <record id="offer_multi_std_1w" model="subscription.offer">
+            <field name="name">Multiclub Standard 1 semaine</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="plan_id" ref="plan_1_week"/>
+            <field name="sequence">30</field>
+        </record>
+        <record id="offer_multi_std_1m" model="subscription.offer">
+            <field name="name">Multiclub Standard 1 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="sequence">31</field>
+        </record>
+        <record id="offer_multi_std_3m" model="subscription.offer">
+            <field name="name">Multiclub Standard 3 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="plan_id" ref="plan_3_months"/>
+            <field name="sequence">32</field>
+        </record>
+        <record id="offer_multi_std_12m" model="subscription.offer">
+            <field name="name">Multiclub Standard 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">33</field>
+        </record>
+        <record id="offer_multi_std_24m" model="subscription.offer">
+            <field name="name">Multiclub Standard 24 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="plan_id" ref="plan_24_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">34</field>
+        </record>
+
+        <record id="offer_multi_famille_12m" model="subscription.offer">
+            <field name="name">Multiclub Famille 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_famille"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">40</field>
+        </record>
+
+        <record id="offer_multi_kids_3m" model="subscription.offer">
+            <field name="name">Multiclub Kids 3 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_kids"/>
+            <field name="plan_id" ref="plan_3_months"/>
+            <field name="sequence">45</field>
+        </record>
+        <record id="offer_multi_kids_12m" model="subscription.offer">
+            <field name="name">Multiclub Kids 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_kids"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">46</field>
+        </record>
+
+        <!-- ====================================================================
+             OFFRES CARTES PREMIUM
+             ==================================================================== -->
+        <record id="offer_ufc_card_12m" model="subscription.offer">
+            <field name="name">UFC Card 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_ufc_card"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">50</field>
+        </record>
+        <record id="offer_unique_card_12m" model="subscription.offer">
+            <field name="name">Unique Card 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_unique_card"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">51</field>
+        </record>
+        <record id="offer_champion_card_12m" model="subscription.offer">
+            <field name="name">Champion Card 12 mois</field>
+            <field name="product_tmpl_id" ref="product_tmpl_champion_card"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="payment_term_id" ref="payment_term_4x"/>
+            <field name="sequence">52</field>
+        </record>
+
+    </data>
+</odoo>

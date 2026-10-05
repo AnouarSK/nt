@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Onglet Caisse + champs Nation Sportive -->
+    <record id="view_company_form_nation_sportive" model="ir.ui.view">
+        <field name="name">res.company.form.nation_sportive</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <!-- Ajout de l'onglet Caisse dans le notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Caisse" name="nation_sportive_caisse">
+                    <group>
+                        <group string="Caisse (Nation Sportive)">
+                            <field name="caisse_count" invisible="1"/>
+                            <button name="action_create_caisse" type="object" string="Créer la caisse"
+                                class="btn-primary" icon="fa-plus" groups="nation_sportive.group_nation_sportive_can_create_caisse"/>
+                            <button name="action_view_caisses" type="object" string="Voir les caisses"
+                                class="btn-secondary" invisible="caisse_count == 0"/>
+                        </group>
+                        <group string="Informations club">
+                            <field name="parent_id" string="Société mère"/>
+                            <field name="invoice_via_parent" invisible="not parent_id"/>
+                            <field name="abbreviation" placeholder="ex: NS-PAR"/>
+                            <field name="club_type" placeholder="Type de club"/>
+                            <field name="marque" placeholder="Marque (société mère)"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_company_tree_nation_sportive" model="ir.ui.view">
+        <field name="name">res.company.tree.nation_sportive</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="abbreviation" optional="show"/>
+                <field name="club_type" optional="show"/>
+                <field name="marque" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

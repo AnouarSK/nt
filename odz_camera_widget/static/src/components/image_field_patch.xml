@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Override web.ImageField template -->
+    <t t-name="odz_camera_widget.ImageField" t-inherit="web.ImageField" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_image_uploader_container')]" position="inside">
+            <button
+                t-if="hasCameraSupport"
+                class="o_camera_capture_button btn btn-light border-0 rounded-circle m-1 p-1"
+                data-tooltip="Capture from Camera"
+                aria-label="Capture from Camera"
+                t-on-click.stop="openCameraDialog"
+            >
+                <i class="fa fa-camera fa-fw"/>
+            </button>
+        </xpath>
+    </t>
+
+    <!-- Override web.ContactImageField template (used on res.partner) -->
+    <t t-name="odz_camera_widget.ContactImageField" t-inherit="web.ContactImageField" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_image_uploader_container')]" position="inside">
+            <button
+                t-if="hasCameraSupport"
+                class="o_camera_capture_button btn btn-light border-0 rounded-circle m-1 p-1"
+                data-tooltip="Capture from Camera"
+                aria-label="Capture from Camera"
+                t-on-click.stop="openCameraDialog"
+            >
+                <i class="fa fa-camera fa-fw"/>
+            </button>
+        </xpath>
+    </t>
+
+    <!-- Override web.BinaryField template -->
+    <t t-name="odz_camera_widget.BinaryField" t-inherit="web.BinaryField" t-inherit-mode="extension">
+        <!-- When file exists: add button next to the edit pencil -->
+        <xpath expr="//t[@t-set-slot='toggler']/button[hasclass('o_select_file_button')]" position="after">
+            <button
+                t-if="hasCameraSupport"
+                class="btn btn-link btn-sm lh-1 fa fa-camera o_camera_capture_button"
+                data-tooltip="Capture from Camera"
+                aria-label="Capture from Camera"
+                t-on-click.prevent.stop="openCameraDialog"
+            >
+            </button>
+        </xpath>
+        
+        <!-- When file does not exist: add button next to the "Upload your file" button -->
+        <xpath expr="//t[@t-else='']/label[hasclass('o_select_file_button')]" position="after">
+            <button
+                t-if="hasCameraSupport"
+                class="btn btn-primary ms-1 fa fa-camera o_camera_capture_button"
+                data-tooltip="Capture from Camera"
+                aria-label="Capture from Camera"
+                t-on-click.prevent.stop="openCameraDialog"
+            >
+            </button>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Société mère : SACHA EDY
+             ICE → company_registry (ID de la société)
+             RC  → vat (N° TVA)
+             ============================================================ -->
+        <!-- Renommer la société par défaut d'Odoo en SACHA EDY -->
+        <record id="base.main_company" model="res.company">
+            <field name="name">SACHA EDY</field>
+            <field name="company_registry">001262730000044</field>
+            <field name="vat">340869</field>
+        </record>
+
+        <!-- ============================================================
+             Filiales City Club
+             ============================================================ -->
+
+        <record id="company_val_fleuri" model="res.company">
+            <field name="name">VAL FLEURI</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001592387000025</field>
+            <field name="vat">319087</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_hay_hassani" model="res.company">
+            <field name="name">HAY HASSANI</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">000187144000036</field>
+            <field name="vat">339211</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_ain_sebaa" model="res.company">
+            <field name="name">AIN SEBAA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001865072000024</field>
+            <field name="vat">328437</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_lissasfa" model="res.company">
+            <field name="name">LISSASFA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">002213934000032</field>
+            <field name="vat">425387</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_anfa" model="res.company">
+            <field name="name">ANFA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">003122831000037</field>
+            <field name="vat">552479</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <!-- ZERKTOUNI I, MOHAMMED 5, ABDELMOUMEN partagent la même entité juridique GYMNAS AVENUE
+             (ICE 000004027000008, RC 266949) — ICE uniquement sur le premier pour éviter les doublons -->
+        <record id="company_zerktouni_1" model="res.company">
+            <field name="name">ZERKTOUNI I</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">000004027000008</field>
+            <field name="vat">266949</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_mohammed_5" model="res.company">
+            <field name="name">MOHAMMED 5</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="vat">266949</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_abdelmoumen" model="res.company">
+            <field name="name">ABDELMOUMEN</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="vat">266949</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_zerktouni_2" model="res.company">
+            <field name="name">ZERKTOUNI II</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001948743000037</field>
+            <field name="vat">386587</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_emile_zola" model="res.company">
+            <field name="name">EMILE ZOLA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001853230000240</field>
+            <field name="vat">333003</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_el_jadida" model="res.company">
+            <field name="name">EL JADIDA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001843446000083</field>
+            <field name="vat">365635</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_tanger_1" model="res.company">
+            <field name="name">TANGER I</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">000184344500003</field>
+            <field name="vat">365647</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_tanger_2" model="res.company">
+            <field name="name">TANGER II</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001843442000094</field>
+            <field name="vat">365633</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_tassila" model="res.company">
+            <field name="name">TASSILA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001948266000015</field>
+            <field name="vat">386585</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_agadir_h2" model="res.company">
+            <field name="name">AGADIR H2</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">002067887000057</field>
+            <field name="vat">409549</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_rabat_h2" model="res.company">
+            <field name="name">RABAT H2</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001787400000028</field>
+            <field name="vat">328439</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_oujda" model="res.company">
+            <field name="name">OUJDA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">002025354000065</field>
+            <field name="vat">392183</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_gueliz" model="res.company">
+            <field name="name">GUELIZ</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001874060000430</field>
+            <field name="vat">333005</field>
+            <field name="marque">city_club</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <!-- ============================================================
+             Filiales Unique
+             ============================================================ -->
+
+        <record id="company_zenata" model="res.company">
+            <field name="name">ZENATA</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">003320762000018</field>
+            <field name="vat">586997</field>
+            <field name="marque">unique</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_unique_souissi" model="res.company">
+            <field name="name">UNIQUE SOUISSI</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001706918000048</field>
+            <field name="vat">119289</field>
+            <field name="marque">unique</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_unique_californie" model="res.company">
+            <field name="name">UNIQUE CALIFORNIE</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">001877681000051</field>
+            <field name="vat">368627</field>
+            <field name="marque">unique</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+        <record id="company_unique_jdc" model="res.company">
+            <field name="name">UNIQUE JDC</field>
+            <field name="parent_id" ref="base.main_company"/>
+            <field name="company_registry">003145103000093</field>
+            <field name="vat">555659</field>
+            <field name="marque">unique</field>
+            <field name="invoice_via_parent">True</field>
+        </record>
+
+    </data>
+</odoo>

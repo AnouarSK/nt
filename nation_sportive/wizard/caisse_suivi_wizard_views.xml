@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="caisse_suivi_wizard_form" model="ir.ui.view">
+        <field name="name">caisse.suivi.wizard.form</field>
+        <field name="model">caisse.suivi.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Suivi de caisse">
+                <header>
+                    <button name="action_print" string="Exporter en PDF" type="object"
+                            class="btn-primary" invisible="not caisse_id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Suivi de caisse</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="caisse_id" options="{'no_create': True}"/>
+                            <field name="company_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+
+                    <group string="Synthèse">
+                        <group>
+                            <field name="total_ca_vendu" widget="monetary"/>
+                            <field name="total_encaisse" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="total_in" widget="monetary"/>
+                            <field name="total_out" widget="monetary"/>
+                            <field name="total_net" widget="monetary"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Par moyen de paiement" name="methods">
+                            <field name="method_line_ids" readonly="1">
+                                <list create="false" edit="false">
+                                    <field name="method_name"/>
+                                    <field name="count"/>
+                                    <field name="amount" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Encaissements" name="payments">
+                            <field name="payment_ids" readonly="1">
+                                <list create="false" edit="false">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount" widget="monetary"/>
+                                    <field name="journal_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ventes payées" name="orders">
+                            <field name="order_ids" readonly="1">
+                                <list create="false" edit="false">
+                                    <field name="name"/>
+                                    <field name="date_order"/>
+                                    <field name="partner_id"/>
+                                    <field name="amount_total" widget="monetary"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_caisse_suivi" model="ir.actions.act_window">
+        <field name="name">Suivi de caisse</field>
+        <field name="res_model">caisse.suivi.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_caisse_suivi"
+              name="Suivi de caisse"
+              parent="menu_caisse_root"
+              action="action_caisse_suivi"
+              sequence="4"
+              groups="nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_manager"/>
+
+</odoo>

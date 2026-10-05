@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nation_sportive.SignaturePadField">
+        <div class="ns-sigpad-container" t-att-class="{ 'ns-sigpad--drawing': state.isDrawing }">
+
+            <!-- Instruction overlay (shown when canvas is empty) -->
+            <div class="ns-sigpad-hint" t-if="state.isEmpty">
+                <span class="ns-sigpad-hint-icon">✍️</span>
+                <span class="ns-sigpad-hint-text">Signez ici</span>
+            </div>
+
+            <!-- Signature canvas -->
+            <canvas
+                t-ref="sig_canvas"
+                class="ns-sigpad-canvas"
+                t-on-pointerdown="onPointerDown"
+                t-on-pointermove="onPointerMove"
+                t-on-pointerup="onPointerUp"
+                t-on-pointerleave="onPointerUp"
+                t-on-pointercancel="onPointerUp"
+            />
+
+            <!-- Guide line -->
+            <div class="ns-sigpad-line"/>
+
+            <!-- Controls bar -->
+            <div class="ns-sigpad-controls">
+                <button type="button"
+                        class="btn btn-sm ns-sigpad-clear-btn"
+                        t-on-click="clearSignature"
+                        title="Effacer la signature">
+                    <i class="fa fa-eraser me-1"/>
+                    Effacer
+                </button>
+                <span class="ns-sigpad-status" t-if="!state.isEmpty">
+                    <i class="fa fa-check-circle text-success me-1"/>
+                    Signature enregistrée
+                </span>
+            </div>
+        </div>
+    </t>
+
+</templates>

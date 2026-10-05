@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_configurator_root"
+        name="Configurateur abonnements"
+        parent="sale.menu_sale_config"
+        sequence="50"/>
+    <menuitem id="menu_subscription_brand"
+        name="Marques"
+        action="subscription_configurator.subscription_brand_action"
+        parent="menu_configurator_root"
+        sequence="10"/>
+    <menuitem id="menu_subscription_zone"
+        name="Zones (salles / espaces)"
+        action="subscription_configurator.subscription_zone_action"
+        parent="menu_configurator_root"
+        sequence="15"/>
+    <menuitem id="menu_subscription_offer_type"
+        name="Types d'offre"
+        action="subscription_configurator.subscription_offer_type_action"
+        parent="menu_configurator_root"
+        sequence="20"/>
+    <menuitem id="menu_subscription_duration"
+        name="Durées"
+        action="subscription_configurator.subscription_duration_action"
+        parent="menu_configurator_root"
+        sequence="30"/>
+    <menuitem id="menu_subscription_variant"
+        name="Variantes"
+        action="subscription_configurator.subscription_variant_action"
+        parent="menu_configurator_root"
+        sequence="40"/>
+    <menuitem id="menu_subscription_price_grid"
+        name="Grille de prix"
+        action="subscription_configurator.subscription_price_grid_action"
+        parent="menu_configurator_root"
+        sequence="50"/>
+    <menuitem id="menu_subscription_option"
+        name="Options"
+        action="subscription_configurator.subscription_option_action"
+        parent="menu_configurator_root"
+        sequence="60"/>
+    <menuitem id="menu_subscription_pack"
+        name="Packs"
+        action="subscription_configurator.subscription_pack_action"
+        parent="menu_configurator_root"
+        sequence="70"/>
+</odoo>

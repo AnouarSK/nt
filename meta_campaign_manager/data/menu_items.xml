@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menu racine — application indépendante -->
+    <menuitem
+        id="menu_meta_campaign_app"
+        name="Campagnes Meta"
+        sequence="95"
+        groups="nation_sportive.group_meta_campaign_manager,nation_sportive.group_meta_campaign_user,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_call_center"/>
+
+    <!-- Sous-menu Campagnes -->
+    <menuitem
+        id="menu_meta_campaign_list"
+        name="Campagnes"
+        parent="menu_meta_campaign_app"
+        action="meta_campaign_manager.action_meta_campaign"
+        sequence="10"
+        groups="nation_sportive.group_meta_campaign_manager,nation_sportive.group_meta_campaign_user,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_call_center"/>
+
+</odoo>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Commande / Abonnement : lier à une session de caisse (hérite de la vue plan pour éviter xpath sur vue parente) -->
+    <!-- <record id="sale_order_view_form_caisse" model="ir.ui.view">
+        <field name="name">sale.order.form.caisse</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="nation_sportive.sale_order_view_form_subscription_plan"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='plan_id']" position="after">
+                <field name="caisse_session_id" options="{'no_create': True}"
+                    domain="[('state', '=', 'open')]"
+                    invisible="state not in ('draft', 'sent')"/>
+            </xpath>
+        </field>
+    </record> -->
+
+    <!-- Paiement : session de caisse + détails du chèque -->
+    <record id="account_payment_view_form_caisse" model="ir.ui.view">
+        <field name="name">account.payment.form.caisse</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_draft']" position="attributes">
+                <attribute name="groups">nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_superviseur_caisse_cloture</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_validate']" position="after">
+                <button name="action_mark_as_paid" string="Marquer comme payé" type="object"
+                        class="oe_highlight"
+                        invisible="state != 'in_process'"
+                        groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_superviseur_caisse_cloture"/>
+            </xpath>
+            <xpath expr="//field[@name='memo']" position="after">
+                <field name="caisse_session_id" options="{'no_create': True}"/>
+                <field name="is_cheque_journal" invisible="1"/>
+                <field name="cheque_bearer_name" invisible="not is_cheque_journal"/>
+                <field name="cheque_number" invisible="not is_cheque_journal"/>
+                <field name="cheque_description" invisible="not is_cheque_journal"/>
+                <field name="cheque_date" invisible="not is_cheque_journal"/>
+                <field name="cheque_controle" invisible="not is_cheque_journal" readonly="1"/>
+                <field name="cheque_controle_date" invisible="not is_cheque_journal or not cheque_controle" readonly="1"/>
+                <field name="cheque_controle_user_id" invisible="not is_cheque_journal or not cheque_controle" readonly="1"/>
+                <button name="action_controler_cheque" type="object" string="Contrôler le chèque"
+                        class="btn-primary"
+                        invisible="not is_cheque_journal or cheque_controle"
+                        groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+                <field name="cheque_status" invisible="not is_cheque_journal" readonly="1"/>
+                <button name="action_cheque_encaisser" type="object" string="Encaisser"
+                        class="btn-primary"
+                        invisible="not is_cheque_journal or cheque_status not in (False, 'portefeuille')"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                <button name="action_cheque_impaye" type="object" string="Marquer impayé"
+                        class="btn-danger"
+                        confirm="Confirmer que ce chèque est impayé ? L'abonnement lié sera bloqué."
+                        invisible="not is_cheque_journal or cheque_status not in (False, 'portefeuille', 'encaisse')"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                <button name="action_cheque_regulariser" type="object" string="Régulariser"
+                        class="btn-secondary"
+                        invisible="not is_cheque_journal or cheque_status != 'impaye'"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Wizard Enregistrer un paiement : session de caisse -->
+    <!-- <record id="account_payment_register_view_form_caisse" model="ir.ui.view">
+        <field name="name">account.payment.register.form.caisse</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group1']" position="inside">
+                <field name="caisse_session_id" options="{'no_create': True}"
+                    domain="[('state', '=', 'open')]"
+                    placeholder="Optionnel : enregistrer en caisse"/>
+            </xpath>
+        </field>
+    </record> -->
+</odoo>

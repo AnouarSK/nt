@@ -1,0 +1,140 @@
+<odoo>
+    <data>
+        <record id="acquisition_source_1" model="acquisition.source">
+            <field name="name">Affichage Urbain</field>
+            <field name="description">Affichage Urbain</field>
+        </record>
+
+        <record id="acquisition_source_2" model="acquisition.source">
+            <field name="name">Bouche à oreille</field>
+            <field name="description">Bouche à oreille</field>
+        </record>
+
+        <record id="acquisition_source_3" model="acquisition.source">
+            <field name="name">Convention B&amp;B</field>
+            <field name="description">Convention B&amp;B</field>
+        </record>
+
+        <record id="acquisition_source_4" model="acquisition.source">
+            <field name="name">Flyers</field>
+            <field name="description">Flyers</field>
+        </record>
+
+        <record id="acquisition_source_5" model="acquisition.source">
+            <field name="name">Parrainage</field>
+            <field name="description">Parrainage</field>
+        </record>
+
+        <record id="acquisition_source_6" model="acquisition.source">
+            <field name="name">Radio</field>
+            <field name="description">Radio</field>
+        </record>
+
+        <record id="acquisition_source_7" model="acquisition.source">
+            <field name="name">SMS Promotionnel</field>
+            <field name="description">SMS Promotionnel</field>
+        </record>
+
+        <record id="acquisition_source_8" model="acquisition.source">
+            <field name="name">Télévision</field>
+            <field name="description">Télévision</field>
+        </record>
+
+        <record id="acquisition_source_9" model="acquisition.source">
+            <field name="name">Facebook</field>
+            <field name="description">Facebook</field>
+        </record>
+
+        <record id="acquisition_source_10" model="acquisition.source">
+            <field name="name">LinkedIn</field>
+            <field name="description">LinkedIn</field>
+        </record>
+
+        <record id="acquisition_source_11" model="acquisition.source">
+            <field name="name">Avito</field>
+            <field name="description">Avito</field>
+        </record>
+
+        <record id="acquisition_source_12" model="acquisition.source">
+            <field name="name">Real Time Bidding</field>
+            <field name="description">Real Time Bidding</field>
+        </record>
+
+        <record id="acquisition_source_13" model="acquisition.source">
+            <field name="name">Google Display Network</field>
+            <field name="description">Google Display Network</field>
+        </record>
+
+        <record id="acquisition_source_14" model="acquisition.source">
+            <field name="name">Google Search</field>
+            <field name="description">Google Search</field>
+        </record>
+
+        <record id="acquisition_source_15" model="acquisition.source">
+            <field name="name">Presse digitale</field>
+            <field name="description">Presse digitale</field>
+        </record>
+
+
+        <record id="interest_1" model="sport.interest">
+            <field name="name">Musculation</field> 
+        </record>
+
+        <record id="interest_2" model="sport.interest">
+            <field name="name">Fitness</field> 
+        </record>
+
+        <record id="interest_3" model="sport.interest">
+            <field name="name">Cardio Training</field> 
+        </record>
+
+        <record id="interest_4" model="sport.interest">
+            <field name="name">Perte de poids</field> 
+        </record>
+
+        <record id="interest_5" model="sport.interest">
+            <field name="name">Prise de masse</field> 
+        </record>
+
+        <record id="interest_6" model="sport.interest">
+            <field name="name">Cross Training</field> 
+        </record>
+
+        <record id="interest_7" model="sport.interest">
+            <field name="name">HIIT</field> 
+        </record>
+
+        <record id="interest_8" model="sport.interest">
+            <field name="name">Yoga</field> 
+        </record>
+
+        <record id="interest_9" model="sport.interest">
+            <field name="name">Pilates</field> 
+        </record>
+
+        <record id="interest_10" model="sport.interest">
+            <field name="name">Bien-être</field> 
+        </record>
+
+        <record id="interest_11" model="sport.interest">
+            <field name="name">Remise en forme</field> 
+        </record>
+
+        <record id="interest_12" model="sport.interest">
+            <field name="name">Coaching personnel</field> 
+        </record>
+
+        <record id="interest_13" model="sport.interest">
+            <field name="name">Préparation physique</field> 
+        </record>
+
+        <record id="interest_14" model="sport.interest">
+            <field name="name">Santé et forme</field> 
+        </record>
+
+        <record id="interest_15" model="sport.interest">
+            <field name="name">Lifestyle sportif</field> 
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════
+         VUE LISTE — Abonnements expirant dans ≤ 30 jours
+         Décorations basées sur end_date (champ stocké)
+    ══════════════════════════════════════════════════════ -->
+    <record id="view_subscription_expiring_list" model="ir.ui.view">
+        <field name="name">sale.order.expiring.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list string="Abonnements expirant bientôt"
+                  default_order="end_date asc">
+                <field name="name" string="N° Abonnement"/>
+                <field name="partner_id" string="Membre"/>
+                <field name="company_id" string="Club"/>
+                <field name="plan_id" string="Plan" optional="show"/>
+                <field name="offer_id" string="Offre" optional="show"/>
+                <field name="end_date" string="Expiration"/>
+                <field name="days_until_expiry" string="Jours restants"/>
+                <field name="amount_total" string="Montant" optional="show"/>
+                <field name="user_id" string="Commercial" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         ACTION — utilise la vue search par défaut de sale.order
+    ══════════════════════════════════════════════════════ -->
+    <record id="action_subscription_expiring" model="ir.actions.act_window">
+        <field name="name">Abonnements expirant bientôt</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_subscription_expiring_list"/>
+        <field name="domain">[('is_subscription', '=', True), ('subscription_state', '=', '3_progress'), ('end_date', '&gt;=', (datetime.date.today()).strftime('%Y-%m-%d')), ('end_date', '&lt;=', (datetime.date.today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucun abonnement n'expire dans les 30 prochains jours.
+            </p>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         MENU — sous Ventes > Commandes
+    ══════════════════════════════════════════════════════ -->
+    <menuitem id="menu_subscription_expiring" name="Expirations (30j)" parent="sale.sale_order_menu" action="action_subscription_expiring" sequence="15" groups="nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_admin_operationnel"/>
+
+    <!-- ══════════════════════════════════════════════════════
+         VUE LISTE — Abonnements autour de l'expiration (± 120 jours)
+         Pas de filtre sur subscription_state : un abonnement déjà expiré
+         depuis plusieurs jours n'est généralement plus "en cours", il faut
+         quand même le montrer côté "expiré depuis" de la fenêtre.
+    ══════════════════════════════════════════════════════ -->
+    <record id="view_subscription_expiring_window_list" model="ir.ui.view">
+        <field name="name">sale.order.expiring.window.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list string="Abonnements autour de l'expiration (± 120 jours)"
+                  default_order="end_date asc"
+                  decoration-danger="days_until_expiry &lt; 0"
+                  decoration-warning="days_until_expiry &gt;= 0 and days_until_expiry &lt;= 30">
+                <field name="name" string="N° Abonnement"/>
+                <field name="partner_id" string="Membre"/>
+                <field name="company_id" string="Club"/>
+                <field name="plan_id" string="Plan" optional="show"/>
+                <field name="offer_id" string="Offre" optional="show"/>
+                <field name="subscription_state" string="Statut abonnement" optional="show"/>
+                <field name="end_date" string="Expiration"/>
+                <field name="days_until_expiry" string="Jours restants (négatif = expiré depuis)"/>
+                <field name="amount_total" string="Montant" optional="show"/>
+                <field name="user_id" string="Commercial" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         ACTION
+    ══════════════════════════════════════════════════════ -->
+    <record id="action_subscription_expiring_window" model="ir.actions.act_window">
+        <field name="name">Abonnements autour de l'expiration (± 120j)</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_subscription_expiring_window_list"/>
+        <field name="domain">[('is_subscription', '=', True), ('end_date', '&gt;=', (datetime.date.today() - datetime.timedelta(days=120)).strftime('%Y-%m-%d')), ('end_date', '&lt;=', (datetime.date.today() + datetime.timedelta(days=120)).strftime('%Y-%m-%d'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucun abonnement n'expire (ou n'a expiré) dans une fenêtre de 120 jours autour d'aujourd'hui.
+            </p>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         MENU — sous Ventes > Commandes
+    ══════════════════════════════════════════════════════ -->
+    <menuitem id="menu_subscription_expiring_window" name="Expirations (± 120j)" parent="sale.sale_order_menu" action="action_subscription_expiring_window" sequence="16" groups="nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_admin_operationnel"/>
+
+</odoo>

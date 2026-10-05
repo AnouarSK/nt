@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_res_partner_cityclub_card">
+        <t t-call="web.basic_layout">
+            <!-- Force la taille physique de la carte dans le moteur PDF -->
+            <style>
+                @page { size: 85mm 55mm; margin: 0mm; }
+                html, body { margin: 0; padding: 0; }
+                .page { margin: 0 !important; padding: 0 !important; }
+            </style>
+
+            <t t-foreach="docs" t-as="contact">
+
+                <!-- ── Infos membre ── -->
+                <t t-set="is_active"  t-value="('status' not in contact._fields) or (contact.status == 'actif')"/>
+                <t t-set="first_name" t-value="(contact.firstname or '').upper() if 'firstname' in contact._fields else ''"/>
+                <t t-set="last_name"  t-value="(contact.lastname  or '').upper() if 'lastname'  in contact._fields else (contact.name or '').upper()"/>
+                <t t-set="sub"        t-value="contact._get_card_subscription_data()"/>
+                <t t-set="has_photo"  t-value="bool(contact.image_1920)"/>
+
+                <!-- ── Club du membre (ns_club_id) ── -->
+                <t t-set="club"       t-value="contact.ns_club_id if 'ns_club_id' in contact._fields and contact.ns_club_id else False"/>
+                <t t-set="club_name"  t-value="(club.name or '').upper() if club else ''"/>
+                <t t-set="club_id"    t-value="club.id if club else 0"/>
+                <t t-set="has_logo"   t-value="bool(club and club.logo)"/>
+                <t t-set="logo_cid"   t-value="club_id if has_logo else (contact.company_id.id if contact.company_id else 0)"/>
+
+                <!-- ── Détection de la marque ── -->
+                <t t-set="is_unique"  t-value="'UNIQUE' in club_name"/>
+                <t t-set="is_ufc"     t-value="'UFC' in club_name"/>
+
+                <div class="page" style="margin:0;padding:0;width:85mm;height:55mm;overflow:hidden;position:relative;">
+
+                <!-- ══════════════ UFC GYM : design foncé (blanc / rouge) ══════════════ -->
+                <t t-if="is_ufc">
+                    <t t-set="bg"   t-value="'#FFFFFF'"/>
+                    <t t-set="acc"  t-value="'#C41E1E'"/>
+                    <t t-set="acc2" t-value="'#E53E3E'"/>
+                    <t t-set="txt"  t-value="'#111111'"/>
+                    <t t-set="txt2" t-value="'#555555'"/>
+                    <t t-if="is_active and has_photo">
+                        <div t-attf-style="position:fixed;top:0;left:0;width:85mm;height:55mm;overflow:hidden;background:#{bg};">
+                            <div t-attf-style="position:absolute;top:0;left:0;width:85mm;height:2mm;background:linear-gradient(90deg,#{acc},#{acc2},#{acc});z-index:10;"></div>
+                            <div t-attf-style="position:absolute;top:0;right:0;width:31mm;height:55mm;overflow:hidden;background:#333;">
+                                <div t-attf-style="width:31mm;height:55mm;background-image:url('/web/image/res.partner/#{contact.id}/image_1920');background-size:cover;background-position:center top;"></div>
+                                <div t-attf-style="position:absolute;top:0;left:0;width:6mm;height:55mm;background:linear-gradient(90deg,#{bg},transparent);"></div>
+                                <div t-attf-style="position:absolute;top:0;left:0;width:31mm;height:2mm;background:linear-gradient(90deg,#{acc},#{acc2});"></div>
+                            </div>
+                            <div style="position:absolute;top:0;left:0;width:55mm;height:55mm;overflow:hidden;">
+                                <div style="position:absolute;top:5mm;left:5mm;right:2mm;bottom:7mm;overflow:hidden;">
+                                    <t t-if="has_logo">
+                                        <img t-attf-src="/web/image/res.company/#{club_id}/logo"
+                                             style="max-height:9mm;max-width:34mm;display:block;margin-bottom:3mm;" alt="Logo"/>
+                                    </t>
+                                    <div t-attf-style="font-family:Arial,Helvetica,sans-serif;font-size:7pt;font-weight:300;color:#{txt2};letter-spacing:2px;line-height:1.1;max-width:46mm;overflow:hidden;">
+                                        <t t-esc="first_name"/>
+                                    </div>
+                                    <div t-attf-style="font-family:Arial,Helvetica,sans-serif;font-size:12pt;font-weight:900;color:#{txt};letter-spacing:0.5px;line-height:1.05;margin-top:0.5mm;max-width:46mm;overflow:hidden;word-break:break-word;">
+                                        <t t-esc="last_name"/>
+                                    </div>
+                                    <div t-attf-style="width:38mm;height:1px;background:#{acc};margin:2.5mm 0 2mm 0;"></div>
+                                    <div t-attf-style="font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;font-weight:700;color:#{acc};text-transform:uppercase;letter-spacing:1px;max-width:46mm;overflow:hidden;">
+                                        <t t-esc="sub.get('plan_name') or club_name or 'MULTICLUB'"/>
+                                    </div>
+                                    <div t-attf-style="font-family:Arial,Helvetica,sans-serif;font-size:5.8pt;color:#{txt2};margin-top:1.5mm;letter-spacing:0.2px;">
+                                        <t t-if="sub['has_subscription']">
+                                            FIN&#160;:&#160;<b t-attf-style="color:#{txt};"><t t-esc="sub['end_date']"/></b>
+                                        </t>
+                                    </div>
+                                </div>
+                                <div style="position:absolute;bottom:2.5mm;left:5mm;right:2mm;">
+                                    <t t-if="contact.rfid_code">
+                                        <div t-attf-style="font-family:'Courier New',Courier,monospace;font-size:5pt;font-weight:700;color:#{acc};letter-spacing:1.5px;margin-bottom:0.8mm;">
+                                            <t t-esc="contact.rfid_code"/>
+                                        </div>
+                                    </t>
+                                    <div t-attf-style="font-family:Arial,Helvetica,sans-serif;font-size:3.8pt;color:#{txt2};letter-spacing:0.2px;">
+                                        Carte nominative — utilisation frauduleuse interdite.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-elif="is_active">
+                        <div t-attf-style="position:fixed;top:0;left:0;width:85mm;height:55mm;background:#{bg};overflow:hidden;">
+                            <div t-attf-style="position:absolute;top:0;left:0;width:85mm;height:2mm;background:#{acc};"></div>
+                            <div style="position:absolute;top:27mm;left:0;width:85mm;text-align:center;font-family:Arial,sans-serif;font-size:7pt;color:#888;">
+                                Aucune photo disponible
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div style="position:fixed;top:0;left:0;width:85mm;height:55mm;background:#1a1a1a;overflow:hidden;">
+                            <div style="position:absolute;top:27mm;left:0;width:85mm;text-align:center;font-family:Arial,sans-serif;font-size:7pt;color:#555;">
+                                Membre inactif
+                            </div>
+                        </div>
+                    </t>
+                </t>
+
+                <!-- ══════════════ CHARTE CLAIRE : CITY CLUB (orange) / UNIQUE (or) ══════════════ -->
+                <t t-else="">
+                    <!-- Couleur d'accent : or #bc9d5e pour UNIQUE, orange #F26430 pour City Club -->
+                    <t t-set="acc" t-value="'#bc9d5e' if is_unique else '#F26430'"/>
+                    <t t-if="is_active">
+                        <div style="position:fixed;top:0;left:0;width:100%;height:55mm;background:#ffffff;overflow:hidden;font-family:'Helvetica Neue',Arial,sans-serif;">
+
+                            <!-- 1. Trait séparateur d'accent — un seul trait, jusqu'au bord droit, passe derrière la photo -->
+                            <div t-attf-style="position:absolute;top:18.5mm;left:4mm;right:0;height:0.35mm;background:#{acc};"></div>
+
+                            <!-- 2. Photo agrandie avec contour, coin haut droit — au-dessus du trait -->
+                            <div t-attf-style="position:absolute;top:4mm;right:4mm;width:20mm;height:20mm;background:#cfcfcf;border:0.4mm solid #{acc};border-radius:2.5mm;overflow:hidden;">
+                                <t t-if="has_photo">
+                                    <div t-attf-style="width:20mm;height:20mm;background-image:url('/web/image/res.partner/#{contact.id}/image_1920');background-size:cover;background-position:center top;"></div>
+                                </t>
+                            </div>
+
+                            <!-- 3. Prénom (ligne 1, léger) + NOM (ligne 2, gras uppercase) -->
+                            <div style="position:absolute;top:4mm;left:4mm;right:26mm;">
+                                <div style="font-size:9.5pt;font-weight:300;color:#2b2b2b;line-height:1;">
+                                    <t t-esc="contact.firstname if 'firstname' in contact._fields else ''"/>
+                                </div>
+                                <div style="font-size:15pt;font-weight:700;color:#101010;line-height:1.15;text-transform:uppercase;">
+                                    <t t-esc="last_name"/>
+                                </div>
+                            </div>
+
+                            <!-- 4. Type d'abonnement : juste sous le trait, couleur d'accent, une seule ligne -->
+                            <div t-attf-style="position:absolute;top:20.5mm;left:4mm;right:26mm;white-space:nowrap;overflow:hidden;font-size:10.5pt;font-weight:700;font-style:italic;color:#{acc};">
+                                <t t-esc="sub.get('plan_name') or ''"/>
+                            </div>
+
+                            <!-- 5. Date de fin -->
+                            <div style="position:absolute;top:30.5mm;left:4mm;font-size:9.5pt;color:#101010;">
+                                <t t-if="sub['has_subscription']">
+                                    FIN&#160;: <t t-esc="sub['end_date']"/>
+                                </t>
+                            </div>
+
+                            <!-- 6. Mention légale -->
+                            <div style="position:absolute;top:37.5mm;left:4mm;right:4mm;">
+                                <div style="font-size:6.3pt;font-weight:700;font-style:italic;color:#101010;line-height:1.3;">Cette carte est strictement nominative.</div>
+                                <div style="font-size:6pt;font-style:italic;color:#555555;line-height:1.3;">Toute utilisation frauduleuse donnera lieu à sa désactivation.</div>
+                            </div>
+
+                            <!-- 7. Pied de carte : slogan gauche · logo société centre · RFID droite -->
+                            <div style="position:absolute;bottom:2.2mm;left:4mm;font-size:6pt;font-style:italic;color:#8a8a8a;">Notre force est nationale.</div>
+                            <div style="position:absolute;bottom:1.5mm;left:0;right:0;text-align:center;">
+                                <t t-if="logo_cid">
+                                    <img t-attf-src="/web/image/res.company/#{logo_cid}/logo"
+                                         style="max-height:7mm;max-width:26mm;display:inline-block;vertical-align:bottom;" alt="Logo"/>
+                                </t>
+                            </div>
+                            <div style="position:absolute;bottom:2.2mm;right:4mm;font-size:6pt;color:#8a8a8a;"><t t-esc="contact.rfid_code or ''"/></div>
+
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div style="position:fixed;top:0;left:0;width:85mm;height:55mm;background:#ffffff;overflow:hidden;">
+                            <div style="position:absolute;top:27mm;left:0;width:85mm;text-align:center;font-family:Arial,sans-serif;font-size:7pt;color:#999;">
+                                Membre inactif
+                            </div>
+                        </div>
+                    </t>
+                </t>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="paperformat_member_card" model="report.paperformat">
+        <field name="name">Member Card</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_height">55</field>
+        <field name="page_width">85</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_res_partner_cityclub_card" model="ir.actions.report">
+        <field name="name">Carte Client</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nation_sportive.report_res_partner_cityclub_card</field>
+        <field name="report_file">nation_sportive.report_res_partner_cityclub_card</field>
+        <field name="paperformat_id" ref="paperformat_member_card"/>
+        <field name="print_report_name">'Carte_client_%s' % ((object.name or 'client').replace('/', '-')[:50])</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

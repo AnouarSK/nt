@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="nation_sportive.MemberSearch">
+<div class="o_ns_ms">
+
+    <!-- ── HEADER ── -->
+    <div class="o_ns_ms_header">
+        <div class="o_ns_ms_container">
+            <div class="o_ns_ms_header_inner">
+                <div class="o_ns_ms_header_icon">
+                    <i class="fa fa-users fa-lg"/>
+                </div>
+                <div>
+                    <h1 class="o_ns_ms_title">Espace Membres</h1>
+                    <p class="o_ns_ms_subtitle">
+                        Recherche multicritère · Résultats limités à 50 par requête
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── SEARCH FORM ── -->
+    <div class="o_ns_ms_search_bar">
+        <div class="o_ns_ms_container">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="o_ns_ms_label">Nom / Prénom</label>
+                    <input type="text" class="form-control o_ns_ms_input"
+                           placeholder="Ex : Ahmed Benali"
+                           t-model="state.name"
+                           t-on-keydown="onKeydown"/>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="o_ns_ms_label">CIN</label>
+                    <input type="text" class="form-control o_ns_ms_input"
+                           placeholder="Ex : BE123456"
+                           t-model="state.cin"
+                           t-on-keydown="onKeydown"/>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="o_ns_ms_label">Téléphone</label>
+                    <input type="text" class="form-control o_ns_ms_input"
+                           placeholder="Ex : 0612…"
+                           t-model="state.phone"
+                           t-on-keydown="onKeydown"/>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="o_ns_ms_label">N° Abonnement</label>
+                    <input type="text" class="form-control o_ns_ms_input"
+                           placeholder="Ex : S00123"
+                           t-model="state.subNumber"
+                           t-on-keydown="onKeydown"/>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="o_ns_ms_label">Club</label>
+                    <select class="form-select o_ns_ms_input" t-model="state.companyId">
+                        <option value="">— Tous les clubs —</option>
+                        <t t-foreach="state.companies" t-as="co" t-key="co.id">
+                            <option t-att-value="co.id">
+                                <t t-esc="co.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="col-12 col-lg-2">
+                    <div class="d-flex gap-2">
+                        <button class="btn o_ns_ms_btn_primary flex-grow-1"
+                                t-on-click="onSearch"
+                                t-att-disabled="state.loading">
+                            <t t-if="state.loading">
+                                <i class="fa fa-spinner fa-spin me-1"/>Recherche…
+                            </t>
+                            <t t-else="">
+                                <i class="fa fa-search me-1"/>Rechercher
+                            </t>
+                        </button>
+                        <button class="btn o_ns_ms_btn_reset"
+                                title="Réinitialiser"
+                                t-on-click="onReset">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <t t-if="state.error">
+                <div class="alert alert-warning d-flex align-items-center mt-3 mb-0 py-2 px-3">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    <span t-esc="state.error"/>
+                </div>
+            </t>
+        </div>
+    </div>
+
+    <!-- ── RESULTS AREA ── -->
+    <div class="o_ns_ms_body o_ns_ms_container">
+
+        <t t-if="!state.searched and !state.loading">
+            <div class="o_ns_ms_placeholder">
+                <div class="o_ns_ms_ph_icon">
+                    <i class="fa fa-search fa-2x"/>
+                </div>
+                <h4>Lancez une recherche</h4>
+                <p>Renseignez au moins un critère puis cliquez sur <strong>Rechercher</strong>.</p>
+            </div>
+        </t>
+
+        <t t-elif="state.searched and !state.loading and state.results.length === 0">
+            <div class="o_ns_ms_placeholder">
+                <div class="o_ns_ms_ph_icon o_ns_ms_ph_warn">
+                    <i class="fa fa-user-times fa-2x"/>
+                </div>
+                <h4>Aucun membre trouvé</h4>
+                <p>Vérifiez vos critères ou essayez avec des termes différents.</p>
+            </div>
+        </t>
+
+        <t t-elif="state.results.length > 0">
+
+            <div class="o_ns_ms_results_header">
+                <span class="o_ns_ms_count">
+                    <i class="fa fa-check-circle text-success me-2"/>
+                    <strong t-esc="state.results.length"/> membre(s) affiché(s)
+                    <t t-if="state.total > state.results.length">
+                        — sur <strong t-esc="state.total"/> au total
+                    </t>
+                </span>
+                <t t-if="state.total > state.results.length">
+                    <span class="badge bg-warning text-dark">
+                        <i class="fa fa-exclamation-triangle me-1"/>
+                        Affinez la recherche pour voir les autres résultats
+                    </span>
+                </t>
+            </div>
+
+            <div class="o_ns_ms_list">
+                <t t-foreach="state.results" t-as="m" t-key="m.id">
+                    <div class="o_ns_ms_row"
+                         t-att-data-member-id="m.id"
+                         t-on-click="onRowClick">
+
+                        <t t-if="m.image_128">
+                            <img class="o_ns_ms_avatar"
+                                 t-att-src="'data:image/png;base64,' + m.image_128"
+                                 t-att-alt="m.name"/>
+                        </t>
+                        <t t-else="">
+                            <div class="o_ns_ms_avatar"
+                                 t-att-style="getAvatarStyle(m.id)">
+                                <t t-esc="getInitials(m.name)"/>
+                            </div>
+                        </t>
+
+                        <div class="o_ns_ms_row_body">
+                            <div class="o_ns_ms_row_name" t-esc="m.name"/>
+                            <div class="o_ns_ms_row_meta">
+                                <t t-if="m.ns_club_id">
+                                    <span class="o_ns_ms_tag_club">
+                                        <i class="fa fa-building-o me-1"/>
+                                        <t t-esc="m.ns_club_id[1]"/>
+                                    </span>
+                                </t>
+                                <t t-if="m.cin">
+                                    <span class="o_ns_ms_tag">
+                                        <i class="fa fa-id-card me-1"/>
+                                        <t t-esc="m.cin"/>
+                                    </span>
+                                </t>
+                                <t t-if="m.phone">
+                                    <span class="o_ns_ms_tag">
+                                        <i class="fa fa-phone me-1"/>
+                                        <t t-esc="m.phone"/>
+                                    </span>
+                                </t>
+                                <t t-if="m.telephone_secondaire">
+                                    <span class="o_ns_ms_tag">
+                                        <i class="fa fa-phone-square me-1"/>
+                                        <t t-esc="m.telephone_secondaire"/>
+                                    </span>
+                                </t>
+                                <t t-if="m.email">
+                                    <span class="o_ns_ms_tag">
+                                        <i class="fa fa-envelope-o me-1"/>
+                                        <t t-esc="m.email"/>
+                                    </span>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="o_ns_ms_row_arrow">
+                            <i class="fa fa-chevron-right"/>
+                        </div>
+
+                    </div>
+                </t>
+            </div>
+
+        </t>
+
+    </div>
+</div>
+</t>
+</templates>

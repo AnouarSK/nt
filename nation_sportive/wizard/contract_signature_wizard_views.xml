@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="contract_signature_wizard_form_view" model="ir.ui.view">
+        <field name="name">contract.signature.wizard.form</field>
+        <field name="model">contract.signature.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Signature du Contrat" class="ns-sig-form">
+                <sheet>
+                    <!-- En-tête style contrat -->
+                    <div class="ns-sig-header">
+                        <div class="ns-sig-header-left">
+                            <div class="ns-sig-brand">CONTRAT D'ADHÉSION</div>
+                            <div class="ns-sig-clubname">Club</div>
+                        </div>
+                        <div class="ns-sig-header-right">
+                            <div class="ns-sig-ref">
+                                <span class="ns-sig-label">N° :</span>
+                                <field name="sale_order_id" readonly="1" nolabel="1" class="ns-sig-value"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Résumé du contrat -->
+                    <div class="ns-sig-summary">
+                        <div class="ns-sig-summary-row">
+                            <div class="ns-sig-summary-item ns-sig-member">
+                                <span class="ns-sig-icon">👤</span>
+                                <div>
+                                    <div class="ns-sig-item-label">Membre</div>
+                                    <field name="partner_name" readonly="1" nolabel="1" class="ns-sig-item-value"/>
+                                </div>
+                            </div>
+                            <div class="ns-sig-summary-item ns-sig-offer">
+                                <span class="ns-sig-icon">🏋️</span>
+                                <div>
+                                    <div class="ns-sig-item-label">Offre</div>
+                                    <field name="offer_name" readonly="1" nolabel="1" class="ns-sig-item-value"/>
+                                </div>
+                            </div>
+                            <div class="ns-sig-summary-item ns-sig-duration">
+                                <span class="ns-sig-icon">📅</span>
+                                <div>
+                                    <div class="ns-sig-item-label">Durée</div>
+                                    <field name="plan_name" readonly="1" nolabel="1" class="ns-sig-item-value"/>
+                                </div>
+                            </div>
+                            <div class="ns-sig-summary-item ns-sig-price">
+                                <span class="ns-sig-icon">💰</span>
+                                <div>
+                                    <div class="ns-sig-item-label">Total</div>
+                                    <field name="amount_total" readonly="1" nolabel="1"
+                                           widget="float" options="{'digits': [16,2]}"
+                                           class="ns-sig-item-value ns-sig-price-value"/>
+                                    <span class="ns-sig-currency">MAD</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ns-sig-dates-row">
+                            <div class="ns-sig-date-item">
+                                <span class="ns-sig-label">Début :</span>
+                                <field name="start_date" readonly="1" nolabel="1" class="ns-sig-date-value"/>
+                            </div>
+                            <div class="ns-sig-date-sep">→</div>
+                            <div class="ns-sig-date-item">
+                                <span class="ns-sig-label">Fin :</span>
+                                <field name="end_date" readonly="1" nolabel="1" class="ns-sig-date-value"/>
+                            </div>
+                            <div class="ns-sig-date-sep">|</div>
+                            <div class="ns-sig-date-item">
+                                <span class="ns-sig-label">Paiement :</span>
+                                <field name="payment_term_name" readonly="1" nolabel="1" class="ns-sig-date-value"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenu du contrat à lire -->
+                    <div class="ns-contract-reader">
+                        <div class="ns-contract-reader-header">
+                            <i class="fa fa-file-text-o me-2"/>
+                            Lisez attentivement le contrat avant de signer
+                        </div>
+                        <div class="ns-contract-reader-body">
+                            <field name="contract_html" widget="html" readonly="1" nolabel="1"/>
+                        </div>
+                        <div class="ns-contract-reader-footer">
+                            <i class="fa fa-check-circle me-1"/>
+                            En signant ci-dessous, vous confirmez avoir lu et approuvé l'intégralité de ce contrat.
+                        </div>
+                    </div>
+
+                    <!-- Nom du signataire -->
+                    <group>
+                        <field name="signed_by" string="Nom du signataire" placeholder="Nom complet du membre"/>
+                    </group>
+
+                    <!-- Zone de signature -->
+                    <div class="ns-sig-zone-wrapper">
+                        <div class="ns-sig-zone-header">
+                            <span class="ns-sig-pen-icon">✍️</span>
+                            <span class="ns-sig-zone-title">Signature électronique du Membre</span>
+                            <span class="ns-sig-zone-subtitle">(Lu et approuvé)</span>
+                        </div>
+                        <field name="signature" widget="signature_pad" nolabel="1"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_signature"
+                            type="object"
+                            string="✅ Confirmer la signature"
+                            class="btn-primary ns-sig-btn-confirm"/>
+                    <button name="action_print_and_close"
+                            type="object"
+                            string="🖨️ Signer et Imprimer"
+                            class="btn-secondary ns-sig-btn-print"/>
+                    <button string="Annuler"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

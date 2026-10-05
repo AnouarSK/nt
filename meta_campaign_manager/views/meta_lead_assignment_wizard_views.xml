@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue formulaire du wizard d'affectation -->
+    <record id="meta_lead_assignment_wizard_view_form" model="ir.ui.view">
+        <field name="name">meta.lead.assignment.wizard.view.form</field>
+        <field name="model">meta.lead.assignment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Affecter les leads à un agent">
+                <sheet>
+                    <group>
+                        <group string="Campagne">
+                            <field name="campaign_id" readonly="1"/>
+                            <field name="unassigned_count" string="Leads disponibles" readonly="1"/>
+                        </group>
+                        <group string="Agents Call Center">
+                            <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group string="Leads à affecter (tous pré-sélectionnés — décochez ceux à exclure)">
+                        <div class="mb8">
+                            <button name="action_select_all"
+                                    string="Tout re-sélectionner"
+                                    type="object"
+                                    class="btn btn-sm btn-secondary"
+                                    icon="fa-check-square-o"/>
+                        </div>
+                        <field name="line_ids"
+                               domain="[('campaign_id', '=', campaign_id), ('affectation_status', '=', 'non_affecte')]"
+                               options="{'no_create': True, 'no_open': True}">
+                            <list string="Leads non affectés"
+                                  decoration-success="affectation_status == 'affecte'">
+                                <field name="full_name" string="Nom complet"/>
+                                <field name="phone_number" string="Téléphone"/>
+                                <field name="email" string="Email"/>
+                                <field name="votre_ville" string="Ville"/>
+                                <field name="platform" string="Plateforme"/>
+                                <field name="is_organic" string="Organique" optional="hide"/>
+                                <field name="ad_name" string="Nom Annonce" optional="hide"/>
+                                <field name="adset_name" string="Ensemble" optional="hide"/>
+                                <field name="form_name" string="Formulaire" optional="hide"/>
+                                <field name="lead_status" string="Statut Meta"/>
+                                <field name="created_time" string="Date création" optional="hide"/>
+                                <field name="meta_lead_id" string="ID Lead Meta" optional="hide"/>
+                                <field name="affectation_status" column_invisible="1"/>
+                                <field name="campaign_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_assign"
+                            string="Valider l'affectation"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="v"/>
+                    <button string="Annuler" special="cancel" data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

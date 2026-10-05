@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Règle supplémentaire pour res.company (group_user) : permettre la LECTURE des
+      sociétés parentes (dont la racine) des sociétés de l'utilisateur.
+      Les règles de groupe sont en OR : (règle base) OU (cette règle).
+      → Un caissier avec company_ids=[292] peut ainsi lire res.company(1) = CITY CLUB
+        car 1 est parent de 292, sans modifier la règle standard (noupdate).
+    -->
+    <data noupdate="1">
+        <record id="res_company_rule_employee_read_parents" model="ir.rule">
+            <field name="name">company rule employee – lecture sociétés parentes</field>
+            <field name="model_id" ref="base.model_res_company"/>
+            <field name="domain_force">[('id', 'parent_of', company_ids)]</field>
+            <field name="groups" eval="[Command.set([ref('base.group_user')])]"/>
+        </record>
+    </data>
+</odoo>

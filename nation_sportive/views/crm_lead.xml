@@ -1,0 +1,330 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data>
+        <!-- ================================================================
+             Vue FORMULAIRE — héritage de crm.crm_lead_view_form
+             Les champs personnalisés sont ajoutés dans les DEUX sections
+             (opportunité et piste) car Odoo 19 affiche des groupes
+             différents selon le type (type == 'lead' / 'opportunity').
+        ================================================================ -->
+        <record id="nations_inherit_lead_view" model="ir.ui.view">
+            <field name="name">nations_inherit_lead_view</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+
+                <!-- Champs required dans les deux sections -->
+                <field name="first_name" position="attributes">
+                    <attribute name="required">1</attribute>
+                </field>
+                <field name="last_name" position="attributes">
+                    <attribute name="required">1</attribute>
+                </field>
+
+                <!-- ─────────────────────────────────────────────
+                     SECTION OPPORTUNITÉ (invisible pour les pistes)
+                     last_name ici = 1ère occurrence, dans opportunity_partner
+                ───────────────────────────────────────────────── -->
+                <field name="last_name" position="after">
+                    <field name="birth_date"  />
+                    <field name="civilite" required="1"/>
+                    <field name="cin"/>
+                    <!-- <field name="telephone_secondaire"  /> -->
+                    <field name="city"/>
+                </field>
+
+                <!-- email_cc invisible dans les deux sections -->
+                <field name="email_cc" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+
+                <!-- Renommer Vendeur → Agent (section opportunité) -->
+                <xpath expr="//group[@invisible=&quot;type == 'lead'&quot;]//field[@name='user_id']" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </xpath>
+
+                <!-- Renommer Vendeur → Agent (section piste) -->
+                <xpath expr="//group[@invisible=&quot;type == 'opportunity'&quot;]//field[@name='user_id']" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </xpath>
+
+                <!-- acquisition_source, interests et club dans la section OPPORTUNITÉ -->
+                <field name="user_id" position="after">
+                    <field name="prospect_source" required="1"/>
+                    <field name="acquisition_source" string="Détail source"/>
+                    <field name="interests" widget="many2many_tags"/>
+                    <field name="company_id" string="Club" options="{'no_create': True}"/>
+                </field>
+
+                <!-- function invisible -->
+                <field name="function" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+
+                <!-- Bloc revenu attendu + probabilité + icône IA masqués (h2 contenant ces éléments) -->
+                <xpath expr="//h2[contains(@class,'row g-0')]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <!-- company_id déplacé dans la zone principale — masqué dans les onglets -->
+                <xpath expr="//page[@name='extra']//group[@name='categorization']//field[@name='company_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='lead']//group[@name='Misc']//field[@name='company_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <field name="tag_ids" position="after">
+                    <field name="telephone_secondaire"/>
+                    <field name="sans_telephone" string="Pas de téléphone"/>
+                </field>
+
+                <!-- phone conditionnel dans la section opportunité -->
+                <xpath expr="//field[@name='phone' and @widget='phone' and not(@id)]" position="attributes">
+                    <attribute name="required">not sans_telephone</attribute>
+                    <attribute name="readonly">sans_telephone</attribute>
+                </xpath>
+
+                <!-- phone conditionnel dans la section piste (lead_info) -->
+                <xpath expr="//field[@id='phone_group_lead_info']" position="attributes">
+                    <attribute name="required">not sans_telephone</attribute>
+                    <attribute name="readonly">sans_telephone</attribute>
+                </xpath>
+                <!-- ─────────────────────────────────────────────
+                     SECTION PISTE (invisible pour les opportunités)
+                     Ajouter les mêmes champs dans lead_info
+                     (groupe visible uniquement pour type='lead')
+                ───────────────────────────────────────────────── -->
+                <xpath expr="//group[@name='lead_info']" position="inside">
+                    <field name="birth_date"  />
+                    <field name="civilite" required="1"/>
+                    <field name="cin"/>
+                    <!-- <field name="telephone_secondaire"  /> -->
+ 
+                </xpath>
+
+                <!-- acquisition_source, interests et club dans la section PISTE -->
+                <xpath expr="//group[field[@name='team_id']]/field[@name='user_id']" position="after">
+                    <field name="prospect_source" required="1"/>
+                    <field name="acquisition_source" string="Détail source"/>
+                    <field name="interests" widget="many2many_tags"/>
+                    <field name="company_id" string="Club" options="{'no_create': True}"/>
+                </xpath>
+
+                <!-- ─────────────────────────────────────────────
+                     BOUTON + ONGLET HISTORIQUE (communs aux deux types)
+                ───────────────────────────────────────────────── -->
+                <xpath expr="//header" position="inside">
+                    <button name="%(action_wizard_visite_commerciale)d"
+                            string="Visite Commerciale"
+                            type="action"
+                            class="btn btn-primary"
+                            groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center"/>
+                    <button name="action_open_reactivation"
+                            string="Réactiver"
+                            type="object"
+                            class="btn btn-secondary"
+                            invisible="not id"
+                            groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center"/>
+                </xpath>
+
+                <xpath expr="//page[@name='internal_notes']" position="before">
+                    <page string="Suivi Call Center" name="suivi_call_center">
+                        <group>
+                            <group string="Entrées">
+                                <field name="submission_count"/>
+                                <field name="last_entry_date"/>
+                                <field name="last_qualification"/>
+                                <field name="next_followup_date"/>
+                            </group>
+                            <group string="Priorité téléconseiller (15 jours)">
+                                <field name="priority_user_id" widget="many2one_avatar_user"/>
+                                <field name="priority_end_date"/>
+                            </group>
+                        </group>
+                        <group string="Anti-doublon" invisible="id and not ns_personne_differente">
+                            <field name="ns_personne_differente" readonly="id"/>
+                            <field name="ns_doublon_justification"
+                                   invisible="not ns_personne_differente"
+                                   required="ns_personne_differente"
+                                   readonly="id"/>
+                        </group>
+                    </page>
+                    <page string="Historique Prospection" name="historique_prospection">
+                        <field name="historique_prospection_ids" nolabel="1">
+                            <list string="Historique de prospection" create="0" delete="0"
+                                  decoration-bf="relance_ouverte or rdv_status == 'planifie'">
+                                <field name="relance_ouverte" column_invisible="1"/>
+                                <field name="date_visite"/>
+                                <field name="action" widget="badge"
+                                       decoration-success="action == 'visite'"
+                                       decoration-warning="action == 'appel'"
+                                       decoration-info="action == 'email'"
+                                       decoration-danger="action == 'sms'"
+                                       decoration-primary="action == 'rendez_vous'"/>
+                                <field name="qualification"/>
+                                <field name="rdv_status" widget="badge"
+                                       decoration-warning="rdv_status == 'planifie'"
+                                       decoration-success="rdv_status == 'inscrit'"
+                                       decoration-info="rdv_status == 'vni'"
+                                       decoration-danger="rdv_status in ('no_show', 'annule')"
+                                       decoration-muted="rdv_status == 'reporte'"/>
+                                <field name="date_prochain_action" string="Relance / date RDV"/>
+                                <field name="company_id" string="Club" optional="hide"/>
+                                <field name="pris_par_id" widget="many2one_avatar_user"/>
+                                <field name="notes"/>
+                                <button name="action_qualifier" type="object" icon="fa-phone"
+                                        title="Qualifier" invisible="action not in ('appel', 'email', 'sms')"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+
+            </field>
+        </record>
+
+        <!-- Vue liste Leads : renommer Société → Club + Vendeur → Agent -->
+        <record id="nations_inherit_lead_list_view" model="ir.ui.view">
+            <field name="name">nations.crm.lead.list.club.label</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='company_id' and @groups='base.group_multi_company']" position="attributes">
+                    <attribute name="string">Club</attribute>
+                </xpath>
+                <field name="user_id" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </field>
+                <field name="user_id" position="after">
+                    <field name="prospect_source" optional="show"/>
+                    <field name="last_qualification" optional="show"/>
+                    <field name="next_followup_date" optional="show"/>
+                    <field name="last_entry_date" optional="show"/>
+                    <field name="submission_count" optional="hide"/>
+                    <field name="priority_user_id" optional="hide"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- Vue liste Opportunités : renommer Société → Club + Vendeur → Agent -->
+        <record id="nations_inherit_opportunity_list_view" model="ir.ui.view">
+            <field name="name">nations.crm.opportunity.list.club.label</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='company_id' and @groups='base.group_multi_company']" position="attributes">
+                    <attribute name="string">Club</attribute>
+                </xpath>
+                <field name="user_id" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </field>
+                <field name="user_id" position="after">
+                    <field name="prospect_source" optional="show"/>
+                    <field name="last_qualification" optional="show"/>
+                    <field name="next_followup_date" optional="show"/>
+                    <field name="last_entry_date" optional="show"/>
+                    <field name="submission_count" optional="hide"/>
+                    <field name="priority_user_id" optional="hide"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- Formulaire quick create kanban : renommer Company → Club -->
+        <record id="nations_inherit_quick_create_form" model="ir.ui.view">
+            <field name="name">nations.crm.lead.quick_create.club.label</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.quick_create_opportunity_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='commercial_partner_id']" position="attributes">
+                    <attribute name="placeholder">Club</attribute>
+                    <attribute name="string">Club</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Vue recherche Leads : renommer Company → Club + Vendeur → Agent -->
+        <record id="nations_inherit_lead_search_view" model="ir.ui.view">
+            <field name="name">nations.crm.lead.search.club.label</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='company']" position="attributes">
+                    <attribute name="string">Club</attribute>
+                </xpath>
+                <field name="user_id" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </field>
+                <filter name="salesperson" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </filter>
+                <filter name="salesperson" position="before">
+                    <filter name="ns_file_du_jour" string="File du jour"
+                            domain="[('won_status', '!=', 'won'), '|',
+                                     ('last_entry_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                     ('next_followup_date', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="ns_ma_file_du_jour" string="Ma file du jour"
+                            domain="[('won_status', '!=', 'won'), '|', ('user_id', '=', uid), ('priority_user_id', '=', uid), '|',
+                                     ('last_entry_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                     ('next_followup_date', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="ns_relance_retard" string="Relances en retard"
+                            domain="[('next_followup_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="ns_reactives" string="Réactivés (2+ soumissions)"
+                            domain="[('submission_count', '&gt;', 1)]"/>
+                    <separator/>
+                </filter>
+                <xpath expr="//search" position="inside">
+                    <group>
+                        <filter name="ns_group_source" string="Source du prospect" context="{'group_by': 'prospect_source'}"/>
+                        <filter name="ns_group_qualification" string="Dernière qualification" context="{'group_by': 'last_qualification'}"/>
+                        <filter name="ns_group_priority" string="Téléconseiller prioritaire" context="{'group_by': 'priority_user_id'}"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Vue recherche Opportunités : renommer Company → Club + Vendeur → Agent -->
+        <record id="nations_inherit_opportunity_search_view" model="ir.ui.view">
+            <field name="name">nations.crm.opportunity.search.club.label</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='company']" position="attributes">
+                    <attribute name="string">Club</attribute>
+                </xpath>
+                <field name="user_id" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </field>
+                <filter name="salesperson" position="attributes">
+                    <attribute name="string">Agent</attribute>
+                </filter>
+                <filter name="salesperson" position="before">
+                    <filter name="ns_file_du_jour" string="File du jour"
+                            domain="[('won_status', '!=', 'won'), '|',
+                                     ('last_entry_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                     ('next_followup_date', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="ns_ma_file_du_jour" string="Ma file du jour"
+                            domain="[('won_status', '!=', 'won'), '|', ('user_id', '=', uid), ('priority_user_id', '=', uid), '|',
+                                     ('last_entry_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                     ('next_followup_date', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="ns_relance_retard" string="Relances en retard"
+                            domain="[('next_followup_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="ns_reactives" string="Réactivés (2+ soumissions)"
+                            domain="[('submission_count', '&gt;', 1)]"/>
+                    <separator/>
+                </filter>
+                <xpath expr="//search" position="inside">
+                    <group>
+                        <filter name="ns_group_source" string="Source du prospect" context="{'group_by': 'prospect_source'}"/>
+                        <filter name="ns_group_qualification" string="Dernière qualification" context="{'group_by': 'last_qualification'}"/>
+                        <filter name="ns_group_priority" string="Téléconseiller prioritaire" context="{'group_by': 'priority_user_id'}"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+    </data>
+
+    <!-- Accès CRM : ajout des profils call center en plus des groupes ventes standards -->
+    <menuitem id="crm.crm_menu_root"
+        groups="sales_team.group_sale_salesman,sales_team.group_sale_manager,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_manager,nation_sportive.group_meta_campaign_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+</odoo>

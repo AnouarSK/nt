@@ -1,0 +1,94 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data>
+        <record id="wizard_visite_commerciale_view_form" model="ir.ui.view">
+            <field name="name">wizard.visite.commerciale.form</field>
+            <field name="model">wizard.visite.commerciale</field>
+            <field name="arch" type="xml">
+                <form string="Visite Commerciale">
+                    <header>
+                        <field name="action" widget="statusbar" statusbar_visible="visite,appel,email,sms,rendez_vous"/>
+                    </header>
+                    <field name="lead_id" invisible="1"/>
+                    <field name="source_line_id" invisible="1"/>
+                    <field name="show_rdv" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="company_id" options="{'no_create': True}" string="Club"
+                                   context="{'all_companies': True}"/>
+                            <field name="action"/>
+                            <field name="qualification"
+                                   invisible="action not in ('appel', 'email', 'sms')"
+                                   required="action == 'appel'"/>
+                            <field name="visite_result" invisible="action != 'visite'"
+                                   required="action == 'visite'"/>
+                            <field name="date_prochain_action"
+                                   invisible="action == 'rendez_vous' or qualification in ('faux_numero', 'non_interesse', 'rdv_pris')"
+                                   required="action in ('appel', 'email', 'sms') and qualification == 'a_rappeler'"/>
+                        </group>
+                        <group string="Rendez-vous club" invisible="not show_rdv">
+                            <field name="rdv_date" required="show_rdv"/>
+                            <field name="rdv_type" required="show_rdv"/>
+                            <field name="rdv_origine" required="show_rdv"/>
+                            <field name="commercial_club_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+                    <footer>
+                        <button string="Valider" name="action_valider" type="object" class="btn-primary"/>
+                        <button string="Annuler" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_wizard_visite_commerciale" model="ir.actions.act_window">
+            <field name="name">Visite Commerciale</field>
+            <field name="res_model">wizard.visite.commerciale</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="crm.model_crm_lead"/>
+            <field name="binding_view_types">form</field>
+        </record>
+
+        <record id="wizard_rdv_reporter_view_form" model="ir.ui.view">
+            <field name="name">wizard.rdv.reporter.form</field>
+            <field name="model">wizard.rdv.reporter</field>
+            <field name="arch" type="xml">
+                <form string="Reporter le rendez-vous">
+                    <field name="rdv_id" invisible="1"/>
+                    <group>
+                        <field name="new_date"/>
+                        <field name="notes"/>
+                    </group>
+                    <footer>
+                        <button string="Reporter" name="action_valider" type="object" class="btn-primary"/>
+                        <button string="Annuler" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="wizard_reactivation_prospect_view_form" model="ir.ui.view">
+            <field name="name">wizard.reactivation.prospect.form</field>
+            <field name="model">wizard.reactivation.prospect</field>
+            <field name="arch" type="xml">
+                <form string="Réactiver le prospect">
+                    <field name="lead_id" invisible="1"/>
+                    <p class="text-muted">
+                        Le prospect est remis dans la file du jour : compteur de soumissions +1,
+                        date d'entrée mise à jour, qualification « Nouveau / À contacter ».
+                    </p>
+                    <group>
+                        <field name="source"/>
+                        <field name="note"/>
+                    </group>
+                    <footer>
+                        <button string="Réactiver" name="action_valider" type="object" class="btn-primary"/>
+                        <button string="Annuler" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Plan + Date début + Date fin + boutons -->
+    <record id="sale_order_view_form_subscription_plan" model="ir.ui.view">
+        <field name="name">sale.order.form.subscription.plan</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <!-- Boutons -->
+            <xpath expr="//button[@name='action_preview_sale_order']" position="before">
+                <button name="action_generate_family_cards"
+                    type="object"
+                    string="Générer cartes famille"
+                    class="btn-secondary"
+                    invisible="family_member_count == 0"/>
+                <button name="action_recompute_qty_invoiced"
+                    type="object"
+                    string="Recalculer qté facturée / statut"
+                    class="btn-secondary"
+                    groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"
+                    invisible="state != 'sale'"/>
+                <!-- Bouton signature contrat — utilise les champs natifs signature/signed_on -->
+                <button name="action_open_signature_wizard"
+                    type="object"
+                    string="✍️ Signer le contrat"
+                    class="btn-primary"
+                    invisible="state not in ('draft', 'sent') or signature"/>
+                <!-- Bouton imprimer contrat (si déjà signé) -->
+                <button name="action_print_contract"
+                    type="object"
+                    string="🖨️ Imprimer le contrat"
+                    class="btn-secondary"
+                    invisible="not signature"/>
+                <!-- Audit : devis dont la date de fin a été modifiée après coup (chatter) —
+                     réservé à l'administrateur (id=2), pas un rôle métier. -->
+                <button name="action_export_end_date_changes"
+                    type="object"
+                    string="📤 Exporter devis (date fin modifiée)"
+                    class="btn-secondary"
+                    invisible="uid != 2 and not is_reclamations_manager"/>
+            </xpath>
+            <!-- Infos signature (champs natifs Odoo) -->
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="signed_by" string="Signé par" readonly="1"
+                       invisible="not signature"/>
+                <field name="signed_on" string="Signé le" readonly="1"
+                       invisible="not signature"/>
+            </xpath>
+            <!-- Masquer les champs inutiles de l'en-tête -->
+            <xpath expr="//field[@name='partner_invoice_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_shipping_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='validity_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Offre, dates, club : injectés dans order_details avant payment_term_id -->
+            <xpath expr="//field[@name='payment_term_id']" position="before">
+                <field name="offer_id"
+                    string="Offre"
+                    options="{'no_create': True}"
+                    class="fw-bold"/>
+                <field name="is_reclamations_manager" invisible="1"/>
+                <field name="start_date" string="Date de début"
+                    readonly="not is_reclamations_manager"/>
+                <field name="end_date" string="Date de fin"
+                    readonly="state not in ('draft', 'sent') and not is_reclamations_manager"/>
+                <field name="subscription_club_id"
+                    string="Club d'accès"
+                    domain="[('id', '!=', 1)]"
+                    options="{'no_create': True}"
+                    help="Club où l'abonnement est valable (abonnement local)"/>
+            </xpath>
+
+            <!-- Domain sur company_id pour exclure la société mère (id=1) -->
+            <xpath expr="//field[@name='company_id'][@groups='base.group_multi_company']" position="attributes">
+                <attribute name="domain">[('id', '!=', 1)]</attribute>
+            </xpath>
+            <!-- Bloc abonnement déplacé dans un nouvel onglet -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Abonnement" name="subscription_page">
+                    <group name="subscription_details">
+                        <group string="Zones d'accès">
+                            <field name="subscription_zone_ids" widget="many2many_tags" options="{'no_create': True}" nolabel="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not is_family_subscription or family_member_count &gt; 0">
+                        <field name="is_family_subscription" invisible="1"/>
+                        Abonnement <b>Famille</b> (jusqu'à <field name="family_member_max" nolabel="1" class="oe_inline"/> personnes) :
+                        merci de saisir les membres famille ci-dessous avant de confirmer ce devis.
+                    </div>
+                    <group string="Membres famille (cartes)" name="family_members">
+                        <field name="family_member_count" invisible="1"/>
+                        <field name="payeur_has_access"
+                               string="Le client (payeur) a lui-même accès au club"/>
+                        <field name="family_member_ids" nolabel="1">
+                            <list editable="bottom" create="1" delete="1">
+                                <field name="sequence" widget="handle"/>
+                                <field name="lastname"/>
+                                <field name="firstname"/>
+                                <field name="phone"/>
+                                <field name="email" optional="hide"/>
+                                <field name="birth_date" optional="hide"/>
+                                <field name="cin"/>
+                                <field name="partner_id" options="{'no_create': True}"/>
+                                <field name="rfid_code" readonly="not partner_id"
+                                    placeholder="Créer le contact d'abord"/>
+                                <field name="club_access" string="Accès club" widget="boolean_toggle"/>
+                                <button name="action_create_partner"
+                                    type="object"
+                                    string="Créer contact"
+                                    icon="fa-user-plus"
+                                    invisible="partner_id != False"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Boutons Reprendre / Résilier : réservés à la responsable des réclamations -->
+    <record id="sale_subscription_order_view_form_restrict_buttons" model="ir.ui.view">
+        <field name="name">sale.subscription.order.form.restrict.buttons</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_subscription.sale_subscription_order_view_form"/>
+        <field name="arch" type="xml">
+            <button name="resume_subscription" position="attributes">
+                <attribute name="groups">nation_sportive.group_nation_sportive_superviseur_caisse_reclamations</attribute>
+            </button>
+            <xpath expr="//button[@name='reopen_order']/following-sibling::button[1]" position="attributes">
+                <attribute name="groups">nation_sportive.group_nation_sportive_superviseur_caisse_reclamations</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Abonnements migrés depuis l'ancien système : plan_id n'a jamais été renseigné
+         (cf. sale_order_line_migration_fix.py pour le crash déjà corrigé côté serveur).
+         La vue native (sale_subscription, priority 10) rend plan_id obligatoire dès que
+         la commande a une ligne récurrente ("required=has_recurring_line") — y compris
+         pour ces commandes migrées déjà facturées historiquement. Résultat : impossible
+         de cliquer sur N'IMPORTE QUEL bouton objet (ex. le bouton statistique Facture)
+         sur leur fiche, le client web validant TOUS les champs requis visibles avant
+         d'exécuter l'action (même sans aucune modification de l'utilisateur), et
+         bloquant silencieusement avec un simple toast "Champs obligatoires manquants"
+         (validation 100% côté navigateur, jamais un appel serveur — d'où le fait qu'elle
+         n'est pas reproductible en shell). On retire cette obligation pour les commandes
+         migrées (legacy_id renseigné) : priority > 10 pour s'appliquer APRÈS la vue
+         native qui introduit ce champ (une vue de priority inférieure comme les nôtres
+         ci-dessus, priority=5, s'applique AVANT — le champ n'existe pas encore et
+         l'xpath échouerait). -->
+    <record id="sale_order_view_form_subscription_plan_migrated" model="ir.ui.view">
+        <field name="name">sale.order.form.subscription.plan.migrated</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <!-- Deux <field name="plan_id"> existent dans la vue combinée à ce stade
+                 (un par groupe, sale_management/manager vs les autres) : seul celui des
+                 non-managers porte l'obligation "required=has_recurring_line", ciblé ici
+                 explicitement par son attribut groups pour ne pas toucher l'autre. -->
+            <xpath expr="//field[@name='plan_id'][@groups='!sales_team.group_sale_manager']" position="attributes">
+                <attribute name="required">has_recurring_line and not legacy_id</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Liste de l'app Abonnements (multi_edit) : "Date de fin" éditable en ligne
+         contournait complètement le readonly du formulaire de commande. La vraie
+         protection est côté serveur (write() dans subscription.py) ; ce readonly ici
+         n'est qu'un confort UX pour éviter une erreur au moment de sauvegarder. -->
+    <record id="sale_subscription_view_tree_restrict_end_date" model="ir.ui.view">
+        <field name="name">sale.subscription.order.list.restrict.end.date</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_subscription.sale_subscription_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="end_date" position="before">
+                <field name="is_reclamations_manager" column_invisible="1"/>
+            </field>
+            <field name="end_date" position="attributes">
+                <attribute name="readonly">state not in ('draft', 'sent') and not is_reclamations_manager</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

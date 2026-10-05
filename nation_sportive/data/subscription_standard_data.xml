@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ====================================================================
+             PLANS D'ABONNEMENT (sale.subscription.plan)
+             ==================================================================== -->
+        <record id="plan_1_week" model="sale.subscription.plan">
+            <field name="name">1 semaine</field>
+            <field name="billing_period_value">1</field>
+            <field name="billing_period_unit">week</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="plan_1_month" model="sale.subscription.plan">
+            <field name="name">1 mois</field>
+            <field name="billing_period_value">1</field>
+            <field name="billing_period_unit">month</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="plan_3_months" model="sale.subscription.plan">
+            <field name="name">3 mois</field>
+            <field name="billing_period_value">3</field>
+            <field name="billing_period_unit">month</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="plan_6_months" model="sale.subscription.plan">
+            <field name="name">6 mois</field>
+            <field name="billing_period_value">6</field>
+            <field name="billing_period_unit">month</field>
+            <field name="sequence">4</field>
+        </record>
+        <record id="plan_12_months" model="sale.subscription.plan">
+            <field name="name">12 mois</field>
+            <field name="billing_period_value">12</field>
+            <field name="billing_period_unit">month</field>
+            <field name="sequence">5</field>
+        </record>
+        <record id="plan_24_months" model="sale.subscription.plan">
+            <field name="name">24 mois</field>
+            <field name="billing_period_value">24</field>
+            <field name="billing_period_unit">month</field>
+            <field name="sequence">6</field>
+        </record>
+
+        <!-- ====================================================================
+             PRODUITS ABONNEMENT (product.template, recurring_invoice=True)
+             ==================================================================== -->
+
+        <!--Abonnements Local (1 club) -->
+        <record id="product_tmpl_abo_local_std" model="product.template">
+            <field name="name">Abonnement Local Standard</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">local</field>
+        </record>
+        <record id="product_tmpl_abo_local_essai" model="product.template">
+            <field name="name">Séance d'essai</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">local</field>
+        </record>
+        <record id="product_tmpl_abo_local_famille" model="product.template">
+            <field name="name">Abonnement Local Famille (4 personnes)</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">local</field>
+        </record>
+        <record id="product_tmpl_abo_local_kids" model="product.template">
+            <field name="name">Abonnement Local Kids</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">local</field>
+        </record>
+
+        <!--Abonnements Multiclub (même marque) -->
+        <record id="product_tmpl_abo_multi_std" model="product.template">
+            <field name="name">Abonnement Multiclub Standard</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">brand</field>
+        </record>
+        <record id="product_tmpl_abo_multi_famille" model="product.template">
+            <field name="name">Abonnement Multiclub Famille (4 personnes)</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">brand</field>
+        </record>
+        <record id="product_tmpl_abo_multi_kids" model="product.template">
+            <field name="name">Abonnement Multiclub Kids</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">brand</field>
+        </record>
+
+        <!--Offres cross-marque (UFC Gym) -->
+        <record id="product_tmpl_ufc_card" model="product.template">
+            <field name="name">UFC Card (UFC + City Club)</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">multi_brand</field>
+            <!-- access_brand_ids à renseigner après install : UFC Gym + City Club (sociétés mères) -->
+        </record>
+        <record id="product_tmpl_unique_card" model="product.template">
+            <field name="name">Unique Card (UFC + City Club + Unique)</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">all</field>
+        </record>
+        <record id="product_tmpl_champion_card" model="product.template">
+            <field name="name">Champion Card (UFC + City Club + Unique)</field>
+            <field name="type">service</field>
+            <field name="recurring_invoice" eval="True"/>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+            <field name="access_scope">all</field>
+        </record>
+
+        <!--Options (produits non récurrents) -->
+        <record id="product_tmpl_coaching_5" model="product.template">
+            <field name="name">Carnet coaching 5 séances</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+        </record>
+        <record id="product_tmpl_coaching_10" model="product.template">
+            <field name="name">Carnet coaching 10 séances</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">2000</field>
+        </record>
+        <record id="product_tmpl_coaching_20" model="product.template">
+            <field name="name">Carnet coaching 20 séances</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">3000</field>
+        </record>
+        <record id="product_tmpl_coaching_30" model="product.template">
+            <field name="name">Carnet coaching 30 séances</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">4000</field>
+        </record>
+        <record id="product_tmpl_coaching_40" model="product.template">
+            <field name="name">Carnet coaching 40 séances</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0</field>
+        </record>
+        <record id="product_tmpl_assurance" model="product.template">
+            <field name="name">Assurance</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">100</field>
+        </record>
+        <record id="product_tmpl_reedition_carte" model="product.template">
+            <field name="name">Réédition de carte</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">100</field>
+        </record>
+        <record id="product_tmpl_transfert" model="product.template">
+            <field name="name">Transfert</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">400</field>
+        </record>
+
+        <!-- ====================================================================
+             LISTES DE PRIX PAR MARQUE
+             Après install, assigner chaque pricelist à la société mère correspondante.
+             ==================================================================== -->
+        <record id="pricelist_city_club" model="product.pricelist">
+            <field name="name">City Club</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="pricelist_unique_fitness" model="product.pricelist">
+            <field name="name">Unique Fitness</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="pricelist_ufc_gym" model="product.pricelist">
+            <field name="name">UFC Gym</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- ====================================================================
+             RÈGLES DE PRIX — CITY CLUB
+             ==================================================================== -->
+        <!-- Local Standard -->
+        <record id="pricing_cc_local_std_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">1225</field>
+        </record>
+        <record id="pricing_cc_local_std_24m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_24_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">2450</field>
+        </record>
+        <!-- Séance d'essai -->
+        <record id="pricing_cc_essai_1m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_essai"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">200</field>
+        </record>
+        <!-- Local Kids -->
+        <record id="pricing_cc_local_kids_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_kids"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">2450</field>
+        </record>
+        <!-- Multiclub Standard -->
+        <record id="pricing_cc_multi_std_1w" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_1_week"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">500</field>
+        </record>
+        <record id="pricing_cc_multi_std_1m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">800</field>
+        </record>
+        <record id="pricing_cc_multi_std_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">1950</field>
+        </record>
+        <record id="pricing_cc_multi_std_24m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_24_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">3950</field>
+        </record>
+        <!-- Multiclub Famille -->
+        <record id="pricing_cc_multi_famille_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_city_club"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_famille"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">6800</field>
+        </record>
+
+        <!-- ====================================================================
+             RÈGLES DE PRIX — UNIQUE FITNESS
+             ==================================================================== -->
+        <!-- Local Standard (Silver) -->
+        <record id="pricing_uf_local_std_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">6000</field>
+        </record>
+        <record id="pricing_uf_local_std_24m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="plan_id" ref="plan_24_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">12500</field>
+        </record>
+        <!-- Séance d'essai -->
+        <record id="pricing_uf_essai_1m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_local_essai"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">300</field>
+        </record>
+        <!-- Multiclub Standard (Gold) -->
+        <record id="pricing_uf_multi_std_1m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">1500</field>
+        </record>
+        <record id="pricing_uf_multi_std_3m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="plan_id" ref="plan_3_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">3000</field>
+        </record>
+        <record id="pricing_uf_multi_std_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">7500</field>
+        </record>
+
+        <!-- ====================================================================
+             RÈGLES DE PRIX — UFC GYM
+             ==================================================================== -->
+        <!-- UFC Card -->
+        <record id="pricing_ufc_card_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_ufc_card"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">7900</field>
+        </record>
+        <!-- Unique Card -->
+        <record id="pricing_unique_card_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_unique_card"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">10900</field>
+        </record>
+        <!-- Champion Card -->
+        <record id="pricing_champion_card_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_champion_card"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">12500</field>
+        </record>
+        <!-- Multiclub Standard (vendu depuis UFC) -->
+        <record id="pricing_ufc_multi_std_1w" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_1_week"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">700</field>
+        </record>
+        <record id="pricing_ufc_multi_std_1m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_1_month"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">1500</field>
+        </record>
+        <record id="pricing_ufc_multi_std_3m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_3_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_std"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">1950</field>
+        </record>
+        <!-- Multiclub Kids (UFC) -->
+        <record id="pricing_ufc_multi_kids_3m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_3_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_kids"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">1950</field>
+        </record>
+        <record id="pricing_ufc_multi_kids_12m" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="plan_id" ref="plan_12_months"/>
+            <field name="product_tmpl_id" ref="product_tmpl_abo_multi_kids"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">7900</field>
+        </record>
+
+        <!-- ====================================================================
+             OPTIONS — PRIX PAR MARQUE (via pricelists)
+             Les prix par défaut sont sur le product.template (list_price).
+             Les overrides par marque sont ci-dessous.
+             ==================================================================== -->
+        <!-- Coaching par marque (UF/UFC : prix différents) -->
+        <record id="pricing_uf_coaching_10" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="product_tmpl_id" ref="product_tmpl_coaching_10"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">3000</field>
+        </record>
+        <record id="pricing_uf_coaching_20" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="product_tmpl_id" ref="product_tmpl_coaching_20"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">4000</field>
+        </record>
+        <record id="pricing_uf_coaching_30" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="product_tmpl_id" ref="product_tmpl_coaching_30"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">5000</field>
+        </record>
+        <record id="pricing_ufc_coaching_10" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="product_tmpl_id" ref="product_tmpl_coaching_10"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">3000</field>
+        </record>
+        <record id="pricing_ufc_coaching_20" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="product_tmpl_id" ref="product_tmpl_coaching_20"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">4000</field>
+        </record>
+        <record id="pricing_ufc_coaching_30" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="product_tmpl_id" ref="product_tmpl_coaching_30"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">5000</field>
+        </record>
+        <!-- Assurance par marque -->
+        <record id="pricing_uf_assurance" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_unique_fitness"/>
+            <field name="product_tmpl_id" ref="product_tmpl_assurance"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">250</field>
+        </record>
+        <record id="pricing_ufc_assurance" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_ufc_gym"/>
+            <field name="product_tmpl_id" ref="product_tmpl_assurance"/>
+            <field name="compute_price">fixed</field>
+            <field name="fixed_price">200</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================
+         Paper format  –  A4 portrait
+    ========================================================= -->
+    <record id="paper_format_payment_receipt_ns" model="report.paperformat">
+        <field name="name">Re&#231;u Paiement NS</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">18</field>
+        <field name="margin_right">18</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- ========================================================
+         Action rapport
+    ========================================================= -->
+    <record id="action_report_payment_receipt_ns" model="ir.actions.report">
+        <field name="name">Re&#231;u de Paiement</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nation_sportive.report_payment_receipt_document</field>
+        <field name="report_file">nation_sportive.report_payment_receipt_document</field>
+        <field name="paperformat_id" ref="paper_format_payment_receipt_ns"/>
+        <field name="print_report_name">'Recu_' + object.name</field>
+    </record>
+
+    <!-- ========================================================
+         Template QWeb
+    ========================================================= -->
+    <template id="report_payment_receipt_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+
+                <!-- ── Variables utilitaires ── -->
+                <t t-set="company"  t-value="doc.company_id"/>
+                <t t-set="partner"  t-value="doc.partner_id"/>
+                <t t-set="invoices" t-value="doc.reconciled_invoice_ids.filtered(lambda m: m.move_type == 'out_invoice')"/>
+                <t t-set="orders"   t-value="invoices.mapped('invoice_line_ids').mapped('sale_line_ids').mapped('order_id')"/>
+                <t t-set="order"    t-value="orders[0] if orders else False"/>
+                <t t-set="has_firstname" t-value="partner and 'firstname' in partner._fields"/>
+                <t t-set="prenom"   t-value="(partner.firstname if has_firstname and partner.firstname else '') or ''"/>
+
+                <div class="page">
+                    <style>
+                        body, .page { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; font-size: 10pt; }
+
+                        /* ── Wrapper pleine largeur A4 ── */
+                        .rcp-wrap { width: 100%; }
+
+                        /* ── Header sombre ── */
+                        .rcp-header {
+                            background: #0f3460;
+                            border-radius: 10px 10px 0 0;
+                            padding: 0;
+                            overflow: hidden;
+                        }
+                        .rcp-header-top {
+                            background: #0f3460;
+                            padding: 20px 26px 14px;
+                        }
+                        .rcp-header-stripe {
+                            height: 6px;
+                            background: linear-gradient(90deg, #e94560 0%, #f5a623 50%, #27ae60 100%);
+                        }
+
+                        /* ── Bande montant ── */
+                        .rcp-amount-band {
+                            background: #16213e;
+                            text-align: center;
+                            padding: 20px 20px 18px;
+                        }
+
+                        /* ── Badge PAYÉ ── */
+                        .rcp-paid-badge {
+                            display: inline-block;
+                            background: #27ae60;
+                            color: #fff;
+                            font-size: 8pt;
+                            font-weight: bold;
+                            letter-spacing: 2px;
+                            padding: 4px 16px;
+                            border-radius: 20px;
+                            margin-bottom: 10px;
+                        }
+
+                        /* ── Corps ── */
+                        .rcp-body {
+                            background: #f8f9fb;
+                            border: 1px solid #dde3ef;
+                            border-top: none;
+                            padding: 22px 26px 18px;
+                        }
+
+                        /* ── Titre de section ── */
+                        .rcp-section {
+                            color: #0f3460;
+                            font-weight: bold;
+                            font-size: 8pt;
+                            text-transform: uppercase;
+                            letter-spacing: 1.5px;
+                            border-bottom: 2px solid #0f3460;
+                            padding-bottom: 3px;
+                            margin: 16px 0 10px;
+                        }
+
+                        /* ── Lignes info ── */
+                        .rcp-label { color: #64748b; font-size: 8.5pt; margin-bottom: 1px; }
+                        .rcp-value { font-weight: bold; color: #1a1a1a; font-size: 9.5pt; }
+
+                        /* ── Séparateur pointillés ── */
+                        .rcp-sep {
+                            border: none;
+                            border-top: 2px dashed #cbd5e1;
+                            margin: 16px 0;
+                        }
+
+                        /* ── Carte abonnement ── */
+                        .rcp-sub-card {
+                            background: #fff;
+                            border: 1px solid #dde3ef;
+                            border-left: 4px solid #0f3460;
+                            border-radius: 0 6px 6px 0;
+                            padding: 12px 16px;
+                            margin-top: 6px;
+                        }
+
+                        /* ── Tableau factures ── */
+                        .rcp-inv-th {
+                            text-align: left;
+                            font-size: 8pt;
+                            color: #64748b;
+                            padding: 4px 8px;
+                            border-bottom: 1px solid #e2e8f0;
+                            font-weight: normal;
+                        }
+                        .rcp-inv-td {
+                            padding: 6px 8px;
+                            font-size: 9pt;
+                            border-bottom: 1px solid #f1f5f9;
+                            vertical-align: middle;
+                        }
+
+                        /* ── Footer ── */
+                        .rcp-footer {
+                            background: #1a1a2e;
+                            color: rgba(255,255,255,0.65);
+                            text-align: center;
+                            padding: 14px 20px;
+                            font-size: 7.5pt;
+                            border-radius: 0 0 10px 10px;
+                        }
+                    </style>
+
+                    <div class="rcp-wrap">
+
+                        <!-- ════════ HEADER ════════ -->
+                        <div class="rcp-header">
+                            <div class="rcp-header-top">
+                                <table style="width:100%;">
+                                    <tr>
+                                        <td style="width:45%; vertical-align:middle;">
+                                            <t t-if="company.logo">
+                                                <img t-att-src="image_data_uri(company.logo)"
+                                                     style="max-height:52px; max-width:130px;"/>
+                                            </t>
+                                        </td>
+                                        <td style="width:55%; text-align:right; vertical-align:middle;">
+                                            <div style="color:#fff; font-size:15pt; font-weight:bold; letter-spacing:1px;">
+                                                RE&#199;U DE PAIEMENT
+                                            </div>
+                                            <div style="color:rgba(255,255,255,0.55); font-size:8.5pt; margin-top:4px;">
+                                                R&#233;f&#233;rence : <strong style="color:rgba(255,255,255,0.85);"><t t-esc="doc.name"/></strong>
+                                            </div>
+                                            <div style="color:rgba(255,255,255,0.45); font-size:8pt; margin-top:3px;">
+                                                <t t-esc="doc.date.strftime('%d/%m/%Y') if doc.date else ''"/>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="rcp-header-stripe"/>
+                        </div>
+
+                        <!-- ════════ MONTANT ════════ -->
+                        <div class="rcp-amount-band">
+                            <div class="rcp-paid-badge">&#10003;&#160; PAIEMENT CONFIRM&#201;</div>
+                            <div style="color:rgba(255,255,255,0.50); font-size:8pt; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px;">
+                                Montant pay&#233;
+                            </div>
+                            <div style="color:#fff; font-size:32pt; font-weight:bold; letter-spacing:1px; line-height:1;">
+                                <t t-esc="'{:,.2f}'.format(doc.amount)"/>
+                                <span style="font-size:14pt; margin-left:6px; color:rgba(255,255,255,0.65);">
+                                    <t t-esc="doc.currency_id.name or 'MAD'"/>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ════════ CORPS ════════ -->
+                        <div class="rcp-body">
+
+                            <!-- ── Membre ── -->
+                            <t t-if="partner">
+                                <div class="rcp-section">Membre</div>
+                                <table style="width:100%;">
+                                    <tr>
+                                        <td style="width:50%; vertical-align:top; padding-right:10px;">
+                                            <div class="rcp-label">Nom complet</div>
+                                            <div class="rcp-value">
+                                                <t t-if="prenom">
+                                                    <t t-esc="prenom"/> <t t-esc="partner.lastname or partner.name"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-esc="partner.name or ''"/>
+                                                </t>
+                                            </div>
+                                        </td>
+                                        <td style="width:50%; vertical-align:top;">
+                                            <t t-if="partner.phone or partner.mobile">
+                                                <div class="rcp-label">T&#233;l&#233;phone</div>
+                                                <div class="rcp-value"><t t-esc="partner.phone or partner.mobile"/></div>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                    <t t-if="partner.email">
+                                        <tr>
+                                            <td colspan="2" style="padding-top:6px;">
+                                                <div class="rcp-label">Email</div>
+                                                <div class="rcp-value"><t t-esc="partner.email"/></div>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </table>
+                            </t>
+
+                            <hr class="rcp-sep"/>
+
+                            <!-- ── D&#233;tails paiement ── -->
+                            <div class="rcp-section">D&#233;tails du paiement</div>
+                            <table style="width:100%;">
+                                <tr>
+                                    <td style="width:33%; vertical-align:top; padding-right:8px;">
+                                        <div class="rcp-label">Date</div>
+                                        <div class="rcp-value">
+                                            <t t-esc="doc.date.strftime('%d/%m/%Y') if doc.date else ''"/>
+                                        </div>
+                                    </td>
+                                    <td style="width:34%; vertical-align:top; padding-right:8px;">
+                                        <div class="rcp-label">Mode de paiement</div>
+                                        <div class="rcp-value">
+                                            <t t-esc="doc.payment_method_line_id.name or doc.journal_id.name or '—'"/>
+                                        </div>
+                                    </td>
+                                    <td style="width:33%; vertical-align:top;">
+                                        <t t-if="doc.memo">
+                                            <div class="rcp-label">Libell&#233;</div>
+                                            <div class="rcp-value"><t t-esc="doc.memo"/></div>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- ── Factures r&#233;gl&#233;es ── -->
+                            <t t-if="invoices">
+                                <hr class="rcp-sep"/>
+                                <div class="rcp-section">Factures r&#233;gl&#233;es</div>
+                                <table style="width:100%; border-collapse:collapse;">
+                                    <tr>
+                                        <th class="rcp-inv-th">Facture</th>
+                                        <th class="rcp-inv-th">Date</th>
+                                        <th class="rcp-inv-th" style="text-align:right;">Montant TTC</th>
+                                        <th class="rcp-inv-th" style="text-align:right;">Solde r&#233;gl&#233;</th>
+                                    </tr>
+                                    <t t-foreach="invoices" t-as="inv">
+                                        <tr>
+                                            <td class="rcp-inv-td" style="color:#0f3460; font-weight:bold;">
+                                                <t t-esc="inv.name"/>
+                                            </td>
+                                            <td class="rcp-inv-td">
+                                                <t t-esc="inv.invoice_date.strftime('%d/%m/%Y') if inv.invoice_date else '—'"/>
+                                            </td>
+                                            <td class="rcp-inv-td" style="text-align:right;">
+                                                <t t-esc="'{:,.2f}'.format(inv.amount_total)"/>
+                                                &#160;<t t-esc="inv.currency_id.name"/>
+                                            </td>
+                                            <td class="rcp-inv-td" style="text-align:right; font-weight:bold; color:#27ae60;">
+                                                <t t-esc="'{:,.2f}'.format(inv.amount_total - inv.amount_residual)"/>
+                                                &#160;<t t-esc="inv.currency_id.name"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </table>
+                            </t>
+
+                            <!-- ── Abonnement ── -->
+                            <t t-if="order">
+                                <hr class="rcp-sep"/>
+                                <div class="rcp-section">Abonnement</div>
+                                <div class="rcp-sub-card">
+                                    <table style="width:100%;">
+                                        <tr>
+                                            <td style="width:50%; vertical-align:top; padding-right:10px;">
+                                                <t t-if="'offer_id' in order._fields and order.offer_id">
+                                                    <div class="rcp-label">Offre</div>
+                                                    <div class="rcp-value"><t t-esc="order.offer_id.name"/></div>
+                                                </t>
+                                                <t t-if="order.plan_id" style="margin-top:6px; display:block;">
+                                                    <div class="rcp-label" style="margin-top:6px;">Formule</div>
+                                                    <div class="rcp-value"><t t-esc="order.plan_id.name"/></div>
+                                                </t>
+                                            </td>
+                                            <td style="width:50%; vertical-align:top;">
+                                                <t t-if="'start_date' in order._fields and order.start_date">
+                                                    <div class="rcp-label">D&#233;but</div>
+                                                    <div class="rcp-value"><t t-esc="order.start_date.strftime('%d/%m/%Y')"/></div>
+                                                </t>
+                                                <t t-if="'end_date' in order._fields and order.end_date">
+                                                    <div class="rcp-label" style="margin-top:6px;">Fin</div>
+                                                    <div class="rcp-value"><t t-esc="order.end_date.strftime('%d/%m/%Y')"/></div>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </t>
+
+                        </div>
+
+                        <!-- ════════ FOOTER ════════ -->
+                        <div class="rcp-footer">
+                            <div style="color:#fff; font-weight:bold; font-size:9.5pt; margin-bottom:5px;">
+                                <t t-esc="company.name or ''"/>
+                            </div>
+                            <t t-if="company.street">
+                                <t t-esc="company.street"/>
+                                <t t-if="company.city"> &#8212; <t t-esc="company.city"/></t>
+                                <br/>
+                            </t>
+                            <t t-if="company.phone">
+                                T&#233;l. : <t t-esc="company.phone"/>
+                                <t t-if="company.email"> &#160;|&#160; <t t-esc="company.email"/></t>
+                                <br/>
+                            </t>
+                            <div style="margin-top:8px; border-top:1px solid rgba(255,255,255,0.15); padding-top:8px; font-size:7pt; color:rgba(255,255,255,0.4);">
+                                Document g&#233;n&#233;r&#233; automatiquement &#8212; Valide sans signature
+                            </div>
+                        </div>
+
+                    </div><!-- /rcp-wrap -->
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

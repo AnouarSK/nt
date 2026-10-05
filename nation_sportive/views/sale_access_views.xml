@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ================================================================
+             BOUTONS MÉTIER : Bloquer / Réactiver abonnement
+             Visibles uniquement pour Superviseur Caisse – Réclamations
+             Enforcement API via models/sale_order_block.py → write() guard
+             ================================================================ -->
+        <record id="sale_order_form_btn_block_subscription" model="ir.ui.view">
+            <field name="name">sale.order.form.btn.block.subscription</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_bloquer_abonnement"
+                            string="Bloquer abonnement"
+                            type="object"
+                            class="btn-danger"
+                            confirm="Confirmer la suspension de cet abonnement ?"
+                            groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"
+                            invisible="not is_subscription or subscription_state != '3_progress'"/>
+                    <button name="action_reactiver_abonnement"
+                            string="Réactiver abonnement"
+                            type="object"
+                            class="btn-success"
+                            confirm="Confirmer la réactivation de cet abonnement ?"
+                            groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"
+                            invisible="not is_subscription or subscription_state != '4_paused'"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- ================================================================
+             RESTAURATION parent_id — ces menus ont été écrasés à root level
+             par un override sans parent= (bug: _tag_menuitem force parent_id=False)
+             On remet chaque menu sous son parent d'origine.
+             RÈGLE : toujours spécifier parent= quand on override un sous-menu.
+             ================================================================ -->
+        <menuitem id="sale.menu_sale_quotations"   parent="sale.sale_order_menu"/>
+        <menuitem id="sale.menu_sale_order"         parent="sale.sale_order_menu"/>
+        <menuitem id="sale.product_menu_catalog"    parent="sale.sale_menu_root"/>
+        <menuitem id="sale.menu_product_template_action" parent="sale.product_menu_catalog"/>
+
+    </data>
+</odoo>

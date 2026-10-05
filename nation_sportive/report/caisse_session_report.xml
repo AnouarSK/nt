@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Version 100% ASCII pour contourner tout probleme d'encodage PDF -->
+    <template id="report_caisse_session_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="d" t-value="o._get_report_data()"/>
+                <div class="o_caisse_report">
+                    <style>
+                        .o_caisse_report { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: #2d3748; max-width: 800px; margin: 0 auto; padding: 0 24px 24px 24px; }
+                        .o_caisse_report .company_header { display: flex; align-items: center; gap: 18px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+                        .o_caisse_report .company_logo { width: 66px; height: 66px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid #fdba74; padding: 4px; }
+                        .o_caisse_report .company_info { flex: 1; font-size: 12px; color: #7c2d12; }
+                        .o_caisse_report .company_name { font-size: 18px; font-weight: 700; color: #9a3412; margin-bottom: 4px; }
+                        .o_caisse_report .company_line { margin: 1px 0; }
+                        .o_caisse_report .report_header { background: linear-gradient(135deg, #c05621 0%, #dd6b20 50%, #f59e0b 100%); color: #fff; padding: 28px 32px; border-radius: 12px; margin-bottom: 28px; box-shadow: 0 4px 14px rgba(192, 86, 33, 0.3); }
+                        .o_caisse_report .report_header h1 { margin: 0 0 8px 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+                        .o_caisse_report .report_header .session_ref { opacity: 0.9; font-size: 13px; }
+                        .o_caisse_report .card_block { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e8eef5; }
+                        .o_caisse_report .card_block h2 { font-size: 14px; color: #9a3412; margin: 0 0 16px 0; padding-bottom: 10px; border-bottom: 2px solid #f59e0b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+                        .o_caisse_report .info_grid { display: table; width: 100%; }
+                        .o_caisse_report .info_row { display: table-row; }
+                        .o_caisse_report .info_label { display: table-cell; padding: 6px 12px 6px 0; font-weight: 600; color: #4a5568; width: 42%; }
+                        .o_caisse_report .info_value { display: table-cell; padding: 6px 0; }
+                        .o_caisse_report .state_badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+                        .o_caisse_report .state_open { background: #fde68a; color: #92400e; }
+                        .o_caisse_report .state_closed { background: #fdba74; color: #9a3412; }
+                        .o_caisse_report .state_validated { background: #f59e0b; color: #fff; }
+                        .o_caisse_report table.data_table { width: 100%; border-collapse: collapse; font-size: 13px; }
+                        .o_caisse_report table.data_table th { text-align: left; padding: 12px 14px; background: #fff7ed; color: #9a3412; font-weight: 600; border-bottom: 2px solid #fed7aa; }
+                        .o_caisse_report table.data_table td { padding: 10px 14px; border-bottom: 1px solid #edf2f7; }
+                        .o_caisse_report table.data_table tr:hover td { background: #fffbeb; }
+                        .o_caisse_report .text_right { text-align: right; }
+                        .o_caisse_report .reason_block { margin-top: 12px; padding: 12px; background: #fffaf0; border-left: 4px solid #f59e0b; border-radius: 0 6px 6px 0; font-size: 13px; }
+                    </style>
+                    <div class="company_header">
+                        <img t-if="o.company_id.logo" class="company_logo" t-att-src="image_data_uri(o.company_id.logo)" alt="Logo"/>
+                        <div class="company_info">
+                            <div class="company_name" t-esc="d['company_name']"/>
+                            <div class="company_line" t-if="d['company_street']" t-esc="d['company_street']"/>
+                            <div class="company_line" t-if="d['company_street2']" t-esc="d['company_street2']"/>
+                            <div class="company_line" t-if="d['company_zip'] or d['company_city']">
+                                <span t-esc="d['company_zip']"/> <span t-esc="d['company_city']"/>
+                            </div>
+                            <div class="company_line" t-if="d['company_country']" t-esc="d['company_country']"/>
+                            <div class="company_line" t-if="d['company_phone']">Tel: <span t-esc="d['company_phone']"/></div>
+                            <div class="company_line" t-if="d['company_email']"><span t-esc="d['company_email']"/></div>
+                        </div>
+                    </div>
+                    <div class="report_header">
+                        <h1>Recapitulatif de session de caisse</h1>
+                        <div class="session_ref" t-esc="d['session_name']"/>
+                    </div>
+
+                    <div class="card_block">
+                        <h2>Informations generales</h2>
+                        <div class="info_grid">
+                            <div class="info_row">
+                                <div class="info_label">Etat</div>
+                                <div class="info_value">
+                                    <span t-att-class="'state_badge state_%s' % o.state">
+                                        <t t-if="o.state == 'open'">Ouverte</t>
+                                        <t t-elif="o.state == 'closed'">Cloture</t>
+                                        <t t-elif="o.state == 'validated'">Valide</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="info_row">
+                                <div class="info_label">Caisse</div>
+                                <div class="info_value" t-esc="d['caisse_name']"/>
+                            </div>
+                            <div class="info_row">
+                                <div class="info_label">Caissier</div>
+                                <div class="info_value" t-esc="d['user_name']"/>
+                            </div>
+                            <div class="info_row">
+                                <div class="info_label">Ouverture</div>
+                                <div class="info_value" t-esc="d['date_open']"/>
+                            </div>
+                            <div class="info_row" t-if="d['date_close']">
+                                <div class="info_label">Fermeture</div>
+                                <div class="info_value" t-esc="d['date_close']"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card_block">
+                        <h2>Montants</h2>
+                        <table class="data_table">
+                            <thead>
+                                <tr>
+                                    <th>Montant d'ouverture</th>
+                                    <th>Montant attendu (espece)</th>
+                                    <th>Total attendu</th>
+                                    <th t-if="d['show_close_section']">Montant de fermeture</th>
+                                    <th t-if="d['show_close_section']" class="text_right">Ecart</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td t-esc="d['amount_open']"/>
+                                    <td t-esc="d['amount_expected']"/>
+                                    <td t-esc="d['amount_expected_total']"/>
+                                    <td t-if="d['show_close_section']" t-esc="d['amount_close']"/>
+                                    <td t-if="d['show_close_section']" class="text_right" t-esc="d['difference']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-if="d['difference_reason'] and d['show_close_section']">
+                            <div class="reason_block">
+                                <strong>Motif de l'ecart:</strong> <span t-esc="d['difference_reason']"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="card_block" t-if="d['by_method']">
+                        <h2>Totaux par journal</h2>
+                        <table class="data_table">
+                            <thead>
+                                <tr>
+                                    <th>Journal</th>
+                                    <th class="text_right">Entrees</th>
+                                    <th class="text_right">Sorties</th>
+                                    <th class="text_right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="d['by_method']" t-as="row">
+                                    <td t-esc="row['name']"/>
+                                    <td class="text_right" t-esc="row['amount_in']"/>
+                                    <td class="text_right" t-esc="row['amount_out']"/>
+                                    <td class="text_right" t-esc="row['total']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card_block">
+                        <h2>Detail des mouvements</h2>
+                        <table class="data_table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Journal</th>
+                                    <th>Motif</th>
+                                    <th class="text_right">Montant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="d['movements']" t-as="mov">
+                                    <td t-esc="mov['date']"/>
+                                    <td>
+                                        <t t-if="mov['is_out']">Sortie</t>
+                                        <t t-else="">Entree</t>
+                                    </td>
+                                    <td t-esc="mov['journal_name']"/>
+                                    <td t-esc="mov['reason']"/>
+                                    <td class="text_right">
+                                        <span t-if="mov['is_out']">-</span><span t-esc="mov['amount']"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="paperformat_caisse_session_report" model="report.paperformat">
+        <field name="name">A4 - Caisse Session</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+        <field name="css_margins" eval="True"/>
+    </record>
+
+    <record id="action_report_caisse_session" model="ir.actions.report">
+        <field name="name">Recap session caisse</field>
+        <field name="model">caisse.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nation_sportive.report_caisse_session_document</field>
+        <field name="report_file">nation_sportive.report_caisse_session_document</field>
+        <field name="paperformat_id" ref="paperformat_caisse_session_report"/>
+        <field name="print_report_name">'Recap_session_%s' % (object.name.replace('/', '-')[:50])</field>
+        <field name="binding_model_id" ref="model_caisse_session"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

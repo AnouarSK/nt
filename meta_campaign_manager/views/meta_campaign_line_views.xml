@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue LISTE par défaut — meta.campaign.line -->
+    <record id="meta_campaign_line_view_list" model="ir.ui.view">
+        <field name="name">meta.campaign.line.view.list</field>
+        <field name="model">meta.campaign.line</field>
+        <field name="arch" type="xml">
+            <list string="Leads Meta"
+                  decoration-success="affectation_status == 'affecte'"
+                  multi_edit="1">
+                <field name="full_name" string="Nom complet"/>
+                <field name="phone_number" string="Téléphone"/>
+                <field name="email" string="Email"/>
+                <field name="votre_ville" string="Ville"/>
+                <field name="platform" string="Plateforme"/>
+                <field name="is_organic" string="Organique" optional="show"/>
+                <field name="ad_id" string="ID Annonce" optional="hide"/>
+                <field name="ad_name" string="Nom Annonce" optional="show"/>
+                <field name="adset_id" string="ID Ensemble" optional="hide"/>
+                <field name="adset_name" string="Ensemble" optional="show"/>
+                <field name="meta_campaign_id" string="ID Campagne Meta" optional="hide"/>
+                <field name="campaign_name" string="Nom Campagne Meta" optional="hide"/>
+                <field name="form_id" string="ID Formulaire" optional="hide"/>
+                <field name="form_name" string="Formulaire" optional="show"/>
+                <field name="lead_status" string="Statut Meta" optional="show"/>
+                <field name="created_time" string="Date création Meta" optional="show"/>
+                <field name="meta_lead_id" string="ID Lead Meta" optional="hide"/>
+                <field name="affectation_status" string="Affectation"
+                       widget="badge"
+                       decoration-warning="affectation_status == 'non_affecte'"
+                       decoration-success="affectation_status == 'affecte'"/>
+                <field name="user_id" string="Agent affecté"/>
+                <field name="qualification" string="Traitement"
+                       widget="badge"
+                       decoration-info="qualification in ('nouveau', 'interesse_sans_rdv')"
+                       decoration-warning="qualification in ('sans_reponse', 'injoignable', 'a_rappeler')"
+                       decoration-danger="qualification in ('faux_numero', 'non_interesse')"
+                       decoration-success="qualification == 'rdv_pris'"/>
+                <field name="crm_lead_id" string="Piste CRM"/>
+                <field name="campaign_id" string="Campagne" optional="hide"/>
+                <button name="action_unassign"
+                        string="Annuler affectation"
+                        type="object"
+                        icon="fa-undo"
+                        title="Annuler l'affectation et archiver la piste CRM"
+                        invisible="affectation_status != 'affecte'"
+                        groups="nation_sportive.group_meta_campaign_manager"
+                        confirm="Annuler l'affectation de ce lead ? La piste CRM associée sera archivée."/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue RECHERCHE — meta.campaign.line -->
+    <record id="meta_campaign_line_search_view" model="ir.ui.view">
+        <field name="name">meta.campaign.line.search</field>
+        <field name="model">meta.campaign.line</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un lead">
+                <field name="full_name" string="Nom complet"/>
+                <field name="phone_number" string="Téléphone"/>
+                <field name="email" string="Email"/>
+                <field name="votre_ville" string="Ville"/>
+                <field name="platform" string="Plateforme"/>
+                <field name="ad_id" string="ID Annonce"/>
+                <field name="ad_name" string="Nom Annonce"/>
+                <field name="adset_id" string="ID Ensemble"/>
+                <field name="adset_name" string="Ensemble"/>
+                <field name="meta_campaign_id" string="ID Campagne Meta"/>
+                <field name="campaign_name" string="Nom Campagne Meta"/>
+                <field name="form_id" string="ID Formulaire"/>
+                <field name="form_name" string="Formulaire"/>
+                <field name="lead_status" string="Statut Meta"/>
+                <field name="meta_lead_id" string="ID Lead Meta"/>
+                <field name="campaign_id" string="Campagne"/>
+                <field name="user_id" string="Agent affecté"/>
+                <field name="crm_lead_id" string="Piste CRM"/>
+
+                <!-- Filtres : Affectation -->
+                <filter name="non_affecte" string="Non affectés"
+                        domain="[('affectation_status', '=', 'non_affecte')]"/>
+                <filter name="affecte" string="Affectés"
+                        domain="[('affectation_status', '=', 'affecte')]"/>
+
+                <!-- Filtres : Traitement -->
+                <separator/>
+                <filter name="qualification_nouveau" string="Nouveau / À contacter"
+                        domain="[('qualification', '=', 'nouveau')]"/>
+                <filter name="qualification_sans_reponse" string="Sans réponse"
+                        domain="[('qualification', '=', 'sans_reponse')]"/>
+                <filter name="qualification_injoignable" string="Injoignable / Messagerie"
+                        domain="[('qualification', '=', 'injoignable')]"/>
+                <filter name="qualification_faux_numero" string="Faux numéro"
+                        domain="[('qualification', '=', 'faux_numero')]"/>
+                <filter name="qualification_a_rappeler" string="À rappeler"
+                        domain="[('qualification', '=', 'a_rappeler')]"/>
+                <filter name="qualification_non_interesse" string="Non intéressé"
+                        domain="[('qualification', '=', 'non_interesse')]"/>
+                <filter name="qualification_interesse_sans_rdv" string="Intéressé - sans RDV"
+                        domain="[('qualification', '=', 'interesse_sans_rdv')]"/>
+                <filter name="qualification_rdv_pris" string="RDV Club pris"
+                        domain="[('qualification', '=', 'rdv_pris')]"/>
+
+                <!-- Filtres : Plateforme -->
+                <separator/>
+                <filter name="platform_ig" string="Instagram"
+                        domain="[('platform', '=', 'ig')]"/>
+                <filter name="platform_fb" string="Facebook"
+                        domain="[('platform', '=', 'fb')]"/>
+
+                <!-- Filtres : Organique -->
+                <separator/>
+                <filter name="is_organic" string="Organique"
+                        domain="[('is_organic', '=', True)]"/>
+                <filter name="not_organic" string="Payant"
+                        domain="[('is_organic', '=', False)]"/>
+
+                <!-- Grouper par -->
+                <group>
+                    <filter name="group_campaign" string="Campagne"
+                            context="{'group_by': 'campaign_id'}"/>
+                    <filter name="group_ville" string="Ville"
+                            context="{'group_by': 'votre_ville'}"/>
+                    <filter name="group_platform" string="Plateforme"
+                            context="{'group_by': 'platform'}"/>
+                    <filter name="group_ad" string="Annonce"
+                            context="{'group_by': 'ad_name'}"/>
+                    <filter name="group_adset" string="Ensemble"
+                            context="{'group_by': 'adset_name'}"/>
+                    <filter name="group_form" string="Formulaire"
+                            context="{'group_by': 'form_name'}"/>
+                    <filter name="group_affectation" string="Statut affectation"
+                            context="{'group_by': 'affectation_status'}"/>
+                    <filter name="group_traitement" string="Statut traitement"
+                            context="{'group_by': 'qualification'}"/>
+                    <filter name="group_user" string="Agent affecté"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter name="group_date" string="Date création"
+                            context="{'group_by': 'created_time:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="helpdesk_ticket_view_form_reclamation" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.reclamation</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="sale_order_id"
+                    domain="['|', ('partner_id', '=', False), ('partner_id', 'child_of', partner_id)]"
+                    context="{'default_partner_id': partner_id}"
+                    options="{'no_create': True}"/>
+            </field>
+            <field name="tag_ids" position="after">
+                <field name="contact_mode"/>
+                <field name="claim_type"/>
+            </field>
+            <xpath expr="//page[@name='description']" position="after">
+                <page string="Solution" name="solution_page">
+                    <field name="solution" options="{'collaborative': true}" placeholder="Décrire la solution apportée..."/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="helpdesk_tickets_view_search_reclamation" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.search.reclamation</field>
+        <field name="model">helpdesk.ticket</field>
+        <!-- Ne pas hériter de helpdesk_tickets_view_search_base : la vue recherche d'analyse
+             (helpdesk.ticket.report.analysis) réutilise cette base sans ces champs sur le modèle SQL. -->
+        <field name="inherit_id" ref="helpdesk.helpdesk_tickets_view_search"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="sale_order_id"/>
+                <field name="contact_mode"/>
+                <field name="claim_type"/>
+            </field>
+        </field>
+    </record>
+</odoo>

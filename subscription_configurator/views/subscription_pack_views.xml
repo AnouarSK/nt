@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="subscription_pack_view_tree" model="ir.ui.view">
+        <field name="name">subscription.pack.tree</field>
+        <field name="model">subscription.pack</field>
+        <field name="arch" type="xml">
+            <list string="Packs" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="brand_id"/>
+                <field name="list_price"/>
+                <field name="product_id" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="subscription_pack_view_form" model="ir.ui.view">
+        <field name="name">subscription.pack.form</field>
+        <field name="model">subscription.pack</field>
+        <field name="arch" type="xml">
+            <form string="Pack">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="brand_id"/>
+                        <field name="list_price"/>
+                        <field name="currency_id"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                    <group>
+                        <field name="product_id"/>
+                        <field name="company_id"/>
+                    </group>
+                    <field name="description" placeholder="Contenu du pack..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="subscription_pack_action" model="ir.actions.act_window">
+        <field name="name">Packs</field>
+        <field name="res_model">subscription.pack</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

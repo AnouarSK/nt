@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulaire Offre -->
+    <record id="subscription_offer_view_form" model="ir.ui.view">
+        <field name="name">subscription.offer.form</field>
+        <field name="model">subscription.offer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Offre">
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Configuration">
+                            <field name="product_tmpl_id"/>
+                            <field name="plan_id"/>
+                            <field name="payment_term_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Accès (depuis le produit)">
+                            <field name="access_scope" readonly="1"/>
+                            <field name="club_access_type" readonly="1"/>
+                            <field name="is_time_limited" readonly="1"/>
+                            <field name="entry_time_start" widget="float_time" readonly="1" invisible="not is_time_limited"/>
+                            <field name="entry_time_end" widget="float_time" readonly="1" invisible="not is_time_limited"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Liste Offres -->
+    <record id="subscription_offer_view_tree" model="ir.ui.view">
+        <field name="name">subscription.offer.tree</field>
+        <field name="model">subscription.offer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="plan_id"/>
+                <field name="club_access_type"/>
+                <field name="payment_term_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="subscription_offer_action" model="ir.actions.act_window">
+        <field name="name">Offres d'abonnement</field>
+        <field name="res_model">subscription.offer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu sous Caisse > Configuration -->
+    <menuitem id="menu_caisse_config"
+              name="Configuration"
+              parent="nation_sportive.menu_caisse_root"
+              sequence="90"/>
+    <menuitem id="menu_subscription_offer"
+              name="Offres d'abonnement"
+              parent="menu_caisse_config"
+              action="subscription_offer_action"
+              sequence="10"
+              groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_can_create_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"
+              />
+</odoo>

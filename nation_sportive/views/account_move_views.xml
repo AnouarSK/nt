@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulaire facture : bouton pour renvoyer facture + reçu de paiement par email -->
+    <record id="view_move_form_send_receipt_button" model="ir.ui.view">
+        <field name="name">nation.account.move.form.send.receipt</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@id='account_invoice_payment_btn']" position="before">
+                <button name="action_send_invoice_receipt"
+                        type="object"
+                        string="Renvoyer facture + reçu"
+                        />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Formulaire facture : "Remettre en brouillon" réservé à la responsable des réclamations -->
+    <record id="view_move_form_restrict_button_draft" model="ir.ui.view">
+        <field name="name">nation.account.move.form.restrict.button.draft</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='button_draft']" position="attributes">
+                <attribute name="name">action_button_draft_restricted</attribute>
+                <attribute name="groups">nation_sportive.group_nation_sportive_superviseur_caisse_reclamations</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_reverse']" position="attributes">
+                <attribute name="groups">nation_sportive.group_nation_sportive_superviseur_caisse_reclamations</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Formulaire facture : onglet Abonnement avec infos échéances -->
+    <record id="view_move_form_installment_info" model="ir.ui.view">
+        <field name="name">nation.account.move.form.installment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_info']" position="before">
+                <page string="Abonnement" name="subscription_installments"
+                      invisible="installment_count &lt; 2 or move_type not in ('out_invoice', 'in_invoice')">
+                    <group>
+                        <group string="Suivi des échéances">
+                            <field name="installment_overdue" invisible="1"/>
+                            <field name="next_installment_date"/>
+                            <field name="next_installment_amount"/>
+                            <div colspan="2">
+                                <span class="badge text-bg-danger fs-6"
+                                      invisible="not installment_overdue">
+                                    En retard
+                                </span>
+                                <span class="badge text-bg-success fs-6"
+                                      invisible="installment_overdue or payment_state == 'paid'">
+                                    À jour
+                                </span>
+                            </div>
+                        </group>
+                        <group string="Progression">
+                            <field name="installment_paid_count"/>
+                            <field name="installment_count"/>
+                        </group>
+                    </group>
+                    <separator string="Détail des échéances"/>
+                    <field name="installment_line_ids" nolabel="1" readonly="1">
+                        <list string="Échéances" create="false" delete="false"
+                              decoration-danger="not reconciled and date_maturity &lt; today"
+                              decoration-success="reconciled"
+                              decoration-muted="not reconciled and date_maturity &gt;= today">
+                            <field name="date_maturity" string="Date d'échéance"/>
+                            <field name="debit" string="Montant" invisible="debit == 0"/>
+                            <field name="credit" string="Montant" invisible="credit == 0"/>
+                            <field name="amount_residual" string="Restant dû"/>
+                            <field name="reconciled" string="Payé" widget="boolean"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vue liste factures : ajouter colonnes échéance -->
+    <record id="view_move_tree_installment_info" model="ir.ui.view">
+        <field name="name">nation.account.move.tree.installment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_out_invoice_tree"/>
+        <field name="arch" type="xml">
+            <field name="invoice_date_due" position="after">
+                <field name="next_installment_date" string="Proch. échéance" widget="remaining_days" optional="show"/>
+                <field name="installment_overdue" string="En retard" widget="boolean" optional="show"
+                       decoration-danger="installment_overdue"/>
+                <field name="installment_paid_count" string="Éch. payées" optional="hide"/>
+                <field name="installment_count" string="Nb éch." optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ══════════════ Suivi global des échéances (toutes factures) ══════════════ -->
+    <record id="view_installment_followup_list" model="ir.ui.view">
+        <field name="name">nation.installment.followup.list</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <list string="Suivi des échéances" create="false" edit="false" delete="false"
+                  default_order="date_maturity asc"
+                  decoration-danger="not reconciled and date_maturity &lt; today"
+                  decoration-success="reconciled"
+                  decoration-muted="not reconciled and date_maturity &gt;= today">
+                <field name="date_maturity" string="Date d'échéance"/>
+                <field name="move_id" string="Facture"/>
+                <field name="partner_id" string="Client"/>
+                <field name="debit" string="Montant" invisible="debit == 0"/>
+                <field name="credit" string="Montant" invisible="credit == 0"/>
+                <field name="amount_residual" string="Restant dû"/>
+                <field name="reconciled" string="Payé" widget="boolean"/>
+                <field name="company_id" string="Société" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_installment_followup_search" model="ir.ui.view">
+        <field name="name">nation.installment.followup.search</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <search string="Suivi des échéances">
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <filter name="unpaid" string="Non payées" domain="[('reconciled', '=', False)]"/>
+                <filter name="overdue" string="En retard"
+                        domain="[('reconciled', '=', False), ('date_maturity', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group>
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_company" string="Société" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_installment_followup" model="ir.actions.act_window">
+        <field name="name">Suivi des échéances</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_installment_followup_list"/>
+        <field name="search_view_id" ref="view_installment_followup_search"/>
+        <field name="domain">[('display_type', '=', 'payment_term'), ('move_id.move_type', '=', 'out_invoice'), ('move_id.state', '=', 'posted')]</field>
+        <field name="context">{'search_default_unpaid': 1}</field>
+    </record>
+
+    <menuitem id="menu_installment_followup"
+              name="Suivi des échéances"
+              parent="menu_caisse_root"
+              action="action_installment_followup"
+              sequence="5"
+              groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+
+    <!-- ══════════════ Échéances à venir (mois en cours) + validation paiement ══════════════ -->
+    <record id="view_installment_upcoming_list" model="ir.ui.view">
+        <field name="name">nation.installment.upcoming.list</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <list string="Échéances à venir" create="false" edit="false" delete="false"
+                  default_order="date_maturity asc"
+                  decoration-danger="date_maturity &lt; today">
+                <field name="date_maturity" string="Date d'échéance"/>
+                <field name="move_id" string="Facture"/>
+                <field name="partner_id" string="Client"/>
+                <field name="amount_residual" string="Montant à encaisser"/>
+                <field name="company_id" string="Club" optional="show"/>
+                <button name="action_open_installment_payment_wizard" type="object"
+                        string="Valider" class="btn-primary" icon="fa-check"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_installment_upcoming_search" model="ir.ui.view">
+        <field name="name">nation.installment.upcoming.search</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <search string="Échéances à venir">
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="company_id" string="Club"/>
+                <filter name="current_month" string="Mois en cours"
+                        domain="[('date_maturity', '&gt;=', context_today().strftime('%Y-%m-01')),
+                                 ('date_maturity', '&lt;=', (context_today() + relativedelta(day=31)).strftime('%Y-%m-%d'))]"/>
+                <filter name="overdue" string="En retard"
+                        domain="[('date_maturity', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group>
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_company" string="Club" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Détail d'une échéance (ouvert au clic depuis la liste, avant validation) -->
+    <record id="view_installment_upcoming_form" model="ir.ui.view">
+        <field name="name">nation.installment.upcoming.form</field>
+        <field name="model">account.move.line</field>
+        <field name="arch" type="xml">
+            <form string="Échéance">
+                <header>
+                    <button name="action_open_installment_payment_wizard" type="object"
+                            string="Valider l'échéance" class="btn-primary" invisible="reconciled"
+                            groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="amount_residual" widget="monetary" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Échéance">
+                            <field name="date_maturity" readonly="1"/>
+                            <field name="reconciled" widget="boolean" readonly="1"/>
+                            <field name="debit" string="Montant" invisible="debit == 0" readonly="1"/>
+                            <field name="credit" string="Montant" invisible="credit == 0" readonly="1"/>
+                        </group>
+                        <group string="Facture / Client">
+                            <!-- Many2one en lecture seule : Odoo affiche une flèche
+                                 permettant d'ouvrir directement la facture complète -->
+                            <field name="move_id" string="Facture" readonly="1"/>
+                            <field name="partner_id" string="Client" readonly="1"/>
+                            <field name="company_id" string="Club" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_installment_upcoming" model="ir.actions.act_window">
+        <field name="name">Échéances à venir</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_installment_upcoming_search"/>
+        <field name="domain">[('display_type', '=', 'payment_term'), ('move_id.move_type', '=', 'out_invoice'), ('move_id.state', '=', 'posted'), ('reconciled', '=', False), ('move_id.payment_state', '=', 'partial')]</field>
+        <field name="context">{'search_default_current_month': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_installment_upcoming_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_installment_upcoming_form')})]"/>
+    </record>
+
+    <menuitem id="menu_installment_upcoming"
+              name="Échéances à venir"
+              parent="menu_caisse_root"
+              action="action_installment_upcoming"
+              sequence="6"
+              groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_directeur_ventes"/>
+</odoo>

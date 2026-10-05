@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="partner_visite_view_list" model="ir.ui.view">
+        <field name="name">partner.visite.list</field>
+        <field name="model">partner.visite</field>
+        <field name="arch" type="xml">
+            <list string="Historique des visites" decoration-success="est_en_cours">
+                <field name="display_periode" string="Visite"/>
+                <field name="partner_id"/>
+                <field name="company_id"/>
+                <field name="user_entree_id" string="Entrée par" widget="many2one_avatar_user" optional="show"/>
+                <field name="user_sortie_id" string="Sortie par" widget="many2one_avatar_user" optional="show"/>
+                <field name="est_en_cours" optional="show"/>
+                <field name="note"/>
+                <field name="date_entree" column_invisible="1"/>
+                <field name="date_sortie" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="partner_visite_view_form" model="ir.ui.view">
+        <field name="name">partner.visite.form</field>
+        <field name="model">partner.visite</field>
+        <field name="arch" type="xml">
+            <form string="Visite">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="company_id"/>
+                            <field name="date_entree"/>
+                            <field name="user_entree_id" string="Entrée par"/>
+                            <field name="date_sortie"/>
+                            <field name="user_sortie_id" string="Sortie par"/>
+                            <field name="est_en_cours"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="partner_visite_entree_wizard_view_form" model="ir.ui.view">
+        <field name="name">partner.visite.entree.wizard.form</field>
+        <field name="model">partner.visite.entree.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Marquer l'entrée">
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="company_id"/>
+                        <field name="date_entree"/>
+                        <field name="note" placeholder="Optionnel"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Marquer l'entrée" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="partner_visite_sortie_wizard_view_form" model="ir.ui.view">
+        <field name="name">partner.visite.sortie.wizard.form</field>
+        <field name="model">partner.visite.sortie.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Marquer la sortie">
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="company_id" options="{'no_create': True}"/>
+                        <field name="visite_id" invisible="1"/>
+                        <field name="date_sortie"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert" invisible="not visite_id">
+                    Clôture de la visite (entrée: <field name="date_entree_visite" readonly="1"/>).
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="visite_id">
+                    Aucune entrée ouverte pour ce client dans ce club. Utilisez « Marquer l'entrée » d'abord.
+                </div>
+                <footer>
+                    <button name="action_confirm" string="Marquer la sortie" type="object" class="btn-primary" invisible="not visite_id"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

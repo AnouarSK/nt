@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_view_form_configurator" model="ir.ui.view">
+        <field name="name">sale.order.form.configurator</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_preview_sale_order']" position="before">
+                <button name="action_open_subscription_configurator"
+                    type="object"
+                    string="Configurer l'abonnement"
+                    class="btn-secondary"
+                    invisible="state not in ('draft', 'sent')"/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']" position="after">
+                <group string="Configurateur abonnement" name="subscription_configurator">
+                    <group>
+                        <field name="subscription_brand_id" options="{'no_create': True}"/>
+                        <field name="subscription_offer_type_id" options="{'no_create': True}"/>
+                        <field name="plan_id" options="{'no_create': True}" string="Plan (durée)"/>
+                        <field name="subscription_variant_id" options="{'no_create': True}"/>
+                        <field name="subscription_configurator_price"/>
+                    </group>
+                    <group string="Famille (payeur / rattachés)">
+                        <field name="subscription_payeur_id" options="{'no_create': True}" readonly="1"/>
+                        <field name="is_subscription_payeur" invisible="1"/>
+                        <field name="subscription_attached_ids" nolabel="1" readonly="1" invisible="not is_subscription_payeur"/>
+                    </group>
+                    <group string="Zones d'accès">
+                        <field name="subscription_zone_ids" widget="many2many_tags" options="{'no_create': True}" nolabel="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

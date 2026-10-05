@@ -1,0 +1,82 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data>
+        <record id="wizard_visite_membre_view_form" model="ir.ui.view">
+            <field name="name">wizard.visite.membre.form</field>
+            <field name="model">wizard.visite.membre</field>
+            <field name="arch" type="xml">
+                <form string="Visite Commerciale">
+                    <header>
+                        <field name="action" widget="statusbar"
+                               statusbar_visible="visite,appel,email,sms,rendez_vous"/>
+                    </header>
+                    <field name="partner_id" invisible="1"/>
+                    <field name="source_line_id" invisible="1"/>
+                    <field name="show_rdv" invisible="1"/>
+                    <group>
+                        <group string="Contexte">
+                            <field name="mode" widget="radio" options="{'horizontal': true}"
+                                   invisible="source_line_id"/>
+                            <field name="company_id" options="{'no_create': True}" string="Club"
+                                   context="{'all_companies': True}"/>
+                        </group>
+                        <group string="Action">
+                            <field name="action"/>
+                            <field name="qualification"
+                                   invisible="action not in ('appel', 'email', 'sms')"
+                                   required="action == 'appel'"/>
+                            <field name="visite_result" invisible="action != 'visite'"
+                                   required="action == 'visite'"/>
+                            <field name="date_prochain_action"
+                                   invisible="action == 'rendez_vous' or qualification in ('faux_numero', 'non_interesse', 'rdv_pris')"
+                                   required="action in ('appel', 'email', 'sms') and qualification == 'a_rappeler'"/>
+                        </group>
+                    </group>
+                    <group string="Rendez-vous club" invisible="not show_rdv">
+                        <group>
+                            <field name="rdv_date" required="show_rdv"/>
+                            <field name="rdv_type" required="show_rdv"/>
+                        </group>
+                        <group>
+                            <field name="rdv_origine" required="show_rdv"/>
+                            <field name="commercial_club_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- Section prospect famille -->
+                    <group string="Informations du prospect" invisible="mode != 'famille'">
+                        <group>
+                            <field name="civilite"/>
+                            <field name="first_name"/>
+                            <field name="last_name" required="mode == 'famille'"/>
+                            <field name="acquisition_source"/>
+                        </group>
+                        <group>
+                            <field name="sans_telephone" string="Pas de téléphone"/>
+                            <field name="phone_famille"
+                                   string="Téléphone"
+                                   required="mode == 'famille' and not sans_telephone"
+                                   readonly="sans_telephone"
+                                   placeholder="06XXXXXXXX"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+
+                    <footer>
+                        <button string="Valider" name="action_valider" type="object" class="btn-primary"/>
+                        <button string="Annuler" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_wizard_visite_membre" model="ir.actions.act_window">
+            <field name="name">Visite Commerciale</field>
+            <field name="res_model">wizard.visite.membre</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="base.model_res_partner"/>
+            <field name="binding_view_types">form</field>
+        </record>
+    </data>
+</odoo>

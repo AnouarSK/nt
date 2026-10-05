@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="subscription_option_view_tree" model="ir.ui.view">
+        <field name="name">subscription.option.tree</field>
+        <field name="model">subscription.option</field>
+        <field name="arch" type="xml">
+            <list string="Options" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="option_type"/>
+                <field name="list_price"/>
+                <field name="product_id" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="subscription_option_view_form" model="ir.ui.view">
+        <field name="name">subscription.option.form</field>
+        <field name="model">subscription.option</field>
+        <field name="arch" type="xml">
+            <form string="Option">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="option_type"/>
+                        <field name="sequence"/>
+                        <field name="list_price"/>
+                        <field name="active"/>
+                    </group>
+                    <group>
+                        <field name="product_id"/>
+                        <field name="company_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="subscription_option_price_view_tree" model="ir.ui.view">
+        <field name="name">subscription.option.price.tree</field>
+        <field name="model">subscription.option.price</field>
+        <field name="arch" type="xml">
+            <list string="Prix par marque" editable="bottom">
+                <field name="option_id"/>
+                <field name="brand_id"/>
+                <field name="list_price"/>
+            </list>
+        </field>
+    </record>
+    <record id="subscription_option_action" model="ir.actions.act_window">
+        <field name="name">Options</field>
+        <field name="res_model">subscription.option</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

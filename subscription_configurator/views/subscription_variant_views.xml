@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="subscription_variant_view_tree" model="ir.ui.view">
+        <field name="name">subscription.variant.tree</field>
+        <field name="model">subscription.variant</field>
+        <field name="arch" type="xml">
+            <list string="Variantes" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="variant_type"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="subscription_variant_view_form" model="ir.ui.view">
+        <field name="name">subscription.variant.form</field>
+        <field name="model">subscription.variant</field>
+        <field name="arch" type="xml">
+            <form string="Variante">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="variant_type"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="subscription_variant_action" model="ir.actions.act_window">
+        <field name="name">Variantes</field>
+        <field name="res_model">subscription.variant</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================
+         Fix wkhtmltopdf 0.12.x UTF-8 encoding :
+         Le shorthand <meta charset="utf-8"> est parfois ignor&#233;.
+         L'ancien form http-equiv est plus fiable.
+    ========================================================= -->
+    <template id="report_layout_utf8_fix" inherit_id="web.report_layout" priority="1">
+        <xpath expr="//meta[@charset]" position="after">
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+        </xpath>
+    </template>
+
+    <!-- ========================================================
+         Paper format A4 portrait avec marges confortables
+    ========================================================= -->
+    <record id="paper_format_contract_adhesion" model="report.paperformat">
+        <field name="name">Contrat Adh&#233;sion A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">14</field>
+        <field name="margin_right">14</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">5</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- ========================================================
+         Action rapport
+    ========================================================= -->
+    <record id="action_report_contract_adhesion" model="ir.actions.report">
+        <field name="name">Contrat d'Adh&#233;sion</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">nation_sportive.report_contract_adhesion_document</field>
+        <field name="report_file">nation_sportive.report_contract_adhesion_document</field>
+        <field name="paperformat_id" ref="paper_format_contract_adhesion"/>
+        <field name="print_report_name">'Contrat_' + object.name</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+
+    <!-- ========================================================
+         Template QWeb principal
+    ========================================================= -->
+    <template id="report_contract_adhesion_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+
+                <!-- ── VARIABLES UTILITAIRES ── -->
+                <t t-set="partner"        t-value="doc.partner_id"/>
+                <t t-set="company"        t-value="doc.company_id"/>
+                <t t-set="club"           t-value="doc.subscription_club_id or doc.company_id"/>
+                <!-- Le logo affiché est toujours celui de SACHA EDY, jamais celui du club vendeur -->
+                <t t-set="logo_company"   t-value="env['res.company'].sudo().search([('name', '=', 'SACHA EDY')], limit=1) or company"/>
+                <!-- <t t-set="has_firstname"  t-value="'firstname' in partner.firstname"/>
+                <t t-set="has_lasttname"  t-value="'lastname' in partner._fields"/>  -->
+                <t t-set="partner_last"   t-value="(partner.last_name if partner.last_name else '') or ''"/>
+                <t t-set="partner_first"  t-value="(partner.first_name if partner.first_name else '') or ''"/>
+                <t t-set="has_cin"        t-value="'cin' in partner._fields"/>
+                <t t-set="has_birthdate"  t-value="'birth_date' in partner._fields"/>
+                <t t-set="options_lines"  t-value="doc.order_line.filtered(lambda l: l.product_template_id and not l.product_template_id.recurring_invoice and not (l.product_template_id.is_assurance if 'is_assurance' in l.product_template_id._fields else False))"/>
+                <t t-set="has_assurance"  t-value="any(l.product_template_id and ('is_assurance' in l.product_template_id._fields) and l.product_template_id.is_assurance for l in doc.order_line)"/>
+                <t t-set="is_multiclub"   t-value="doc.offer_id and doc.offer_id.club_access_type == 'multiclub'"/>
+                <t t-set="is_time_limit"  t-value="doc.offer_id and doc.offer_id.is_time_limited"/>
+
+                <!-- ════════════════════════════════════════════
+                     PAGE 1  –  CONTRAT
+                ════════════════════════════════════════════════ -->
+                <div class="page">
+                    <style>
+                        /* Base */
+                        body, .page { font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #1a1a1a; }
+                        table { border-collapse: collapse; width: 100%; }
+                        td, th { padding: 4px 7px; vertical-align: top; }
+                        ul { margin: 4px 0; padding-left: 18px; }
+                        li { margin-bottom: 2px; }
+                        p { margin: 4px 0; }
+
+                        /* Header */
+                        .ct-header { width: 100%; margin-bottom: 8px; }
+                        .ct-header-logo { width: 40%; }
+                        .ct-header-ref  { width: 60%; text-align: right; font-size: 8.5pt; line-height: 1.7; }
+                        .ct-header-ref strong { color: #0f3460; }
+                        .ct-subtitle { font-style: italic; color: #0f3460; font-size: 8pt; }
+
+                        /* Title */
+                        .ct-title { text-align: center; color: #0f3460; font-size: 16pt; font-weight: bold; margin: 10px 0 12px; letter-spacing: 1px; }
+
+                        /* Party boxes */
+                        .ct-party-table { margin-bottom: 8px; }
+                        .ct-party-info  { width: 60%; border: 1px solid #333; padding: 8px 10px; }
+                        .ct-party-label { width: 40%; border: 1px solid #333; text-align: right; vertical-align: bottom; font-weight: bold; padding: 8px 10px; }
+                        .ct-section-hdr { background-color: #0f3460; color: #fff; font-weight: bold; padding: 5px 10px; font-size: 9pt; letter-spacing: 0.5px; }
+
+                        /* Abonnement grid */
+                        .ct-sub-left  { width: 50%; border: 1px solid #ddd; padding: 8px 10px; vertical-align: top; }
+                        .ct-sub-right { width: 50%; border: 1px solid #ddd; padding: 8px 10px; vertical-align: top; font-style: normal; }
+
+                        /* Total */
+                        .ct-total { text-align: right; font-size: 11pt; font-weight: bold; margin: 8px 0; padding-right: 4px; }
+
+                        /* Payment */
+                        .ct-payment-cell { border: 1px solid #ddd; padding: 8px 10px; }
+
+                        /* Signature box */
+                        .ct-sig-empty   { width: 48%; }
+                        .ct-sig-box     { width: 52%; border: 2px solid #333; text-align: center; padding: 10px; }
+                        .ct-sig-title   { font-weight: bold; font-size: 9pt; }
+                        .ct-sig-sub     { font-style: italic; font-size: 8pt; color: #555; }
+                        .ct-sig-img     { max-width: 200px; max-height: 70px; margin-top: 6px; }
+                        .ct-sig-blank   { height: 60px; border-bottom: 1px solid #888; margin: 8px 20px 2px; }
+
+                        /* Family table */
+                        .ct-fam-th { background: #e9ecef; font-weight: bold; font-size: 8pt; border: 1px solid #ccc; }
+                        .ct-fam-td { border: 1px solid #ddd; font-size: 8.5pt; }
+                    </style>
+
+                    <!-- ──────────── HEADER ──────────── -->
+                    <table class="ct-header">
+                        <tr>
+                            <td class="ct-header-logo">
+                                <t t-if="logo_company.logo">
+                                    <img t-att-src="image_data_uri(logo_company.logo)" style="max-height:55px; max-width:130px;"/>
+                                </t>
+                                <div class="ct-subtitle">Contrat d'adh&#233;sion</div>
+                            </td>
+                            <td class="ct-header-ref">
+                                <div><strong>N&#176; de contrat :</strong>
+                                    <span style="color:#0f3460; font-weight:bold;">
+                                        <t t-esc="doc.name"/>
+                                    </span>
+                                </div>
+                                <div><strong>Date :</strong>
+                                    <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>
+                                </div>
+                                <div><strong>Lieu :</strong>
+                                    <t t-esc="club.city or company.city or ''"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- ──────────── TITLE ──────────── -->
+                    <div class="ct-title">Contrat d'adh&#233;sion club</div>
+
+                    <!-- ──────────── ENTRE (Club) ──────────── -->
+                    <table class="ct-party-table">
+                        <tr>
+                            <td class="ct-party-info">
+                                <!-- Nom / adresse / RC correspondent toujours à la société mère
+                                     SACHA EDY, jamais au club vendeur (seul "Club d'adhésion" ci-dessous
+                                     reflète le club réel). -->
+                                <strong>Entre :</strong><br/>
+                                Nom de soci&#233;t&#233; : <t t-esc="logo_company.name"/><br/>
+                                Adresse : <t t-esc="logo_company.street or '.....'"/><br/>
+                                RC : <t t-esc="logo_company.vat or '.....'"/><br/>
+                                Club d'adh&#233;sion : <t t-esc="club.name"/>
+                            </td>
+                            <td class="ct-party-label">
+                                Ci-apr&#232;s d&#233;nomm&#233;e "le Club"
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- ──────────── ET (Membre) ──────────── -->
+                    <table class="ct-party-table">
+                        <tr>
+                            <td class="ct-party-info">
+                                <strong>Et :</strong><br/>
+                                Nom : <t t-esc="partner_last"/><br/>
+                                Pr&#233;nom : <t t-esc="partner_first"/><br/>
+                                N&#176; CIN :
+                                <t t-if="has_cin">
+                                    <t t-esc="partner.cin or '.....'"/>
+                                </t>
+                                <t t-else="">.....</t><br/>
+                                Date de naissance :
+                                <t t-if="has_birthdate and partner.birth_date">
+                                    <t t-esc="partner.birth_date.strftime('%d/%m/%Y')"/>
+                                </t>
+                                <t t-else="">.....</t><br/>
+                                Adresse : <t t-esc="partner.street or '.....'"/><br/>
+                                Ville : <t t-esc="partner.city or '.....'"/><br/>
+                                N&#176; de t&#233;l&#233;phone : <t t-esc="partner.phone or '.....'"/><br/>
+                                Email : <t t-esc="partner.email or '.....'"/>
+                            </td>
+                            <td class="ct-party-label">
+                                Ci-apr&#232;s d&#233;nomm&#233;e "le Membre"
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- ──────────── Pr&#233;ambule ──────────── -->
+                    <p style="margin:8px 0 4px;">
+                        Pr&#233;alablement &#224; la signature de ce contrat, Le membre a visit&#233; les installations du club
+                        et a pris connaissance des prestations propos&#233;es et du r&#232;glement int&#233;rieur.
+                    </p>
+                    <p style="font-weight:bold; margin-bottom:6px;">Il a &#233;t&#233; convenu ce qui suit :</p>
+
+                    <!-- ──────────── MODALIT&#201;S D'ABONNEMENT ──────────── -->
+                    <table style="margin-bottom:6px;">
+                        <tr>
+                            <td colspan="2" class="ct-section-hdr">MODALIT&#201;S D'ABONNEMENT</td>
+                        </tr>
+                        <tr>
+                            <td class="ct-sub-left">
+                                <strong>Abonnement</strong>
+                                <ul>
+                                    <li>Dur&#233;e : <t t-esc="doc.plan_id.name if doc.plan_id else '.....'"/></li>
+                                    <li>Prix :
+                                        <t t-esc="'{:,.2f}'.format(doc.amount_total)"/> MAD
+                                    </li>
+                                    <li>Date de d&#233;but :
+                                        <t t-esc="doc.start_date.strftime('%d/%m/%Y') if doc.start_date else '.....'"/>
+                                    </li>
+                                    <li>Date de fin :
+                                        <t t-esc="doc.end_date.strftime('%d/%m/%Y') if doc.end_date else '.....'"/>
+                                    </li>
+                                    <li>Type :
+                                        <t t-if="is_multiclub">(Multiclubs)</t>
+                                        <t t-else="">(Local)</t>
+                                    </li>
+                                    <li>Horaires :
+                                        <t t-if="is_time_limit">
+                                            (Matinal de
+                                            <t t-esc="'{:02.0f}:{:02.0f}'.format(*divmod(doc.offer_id.entry_time_start * 60, 60))"/>
+                                            &#224;
+                                            <t t-esc="'{:02.0f}:{:02.0f}'.format(*divmod(doc.offer_id.entry_time_end * 60, 60))"/>)
+                                        </t>
+                                        <t t-else="">(Illimit&#233;s)</t>
+                                    </li>
+                                    <li>Assurance :
+                                        <t t-if="has_assurance">Incluse</t>
+                                        <t t-else="">Non incluse</t>
+                                    </li>
+                                </ul>
+                            </td>
+                            <td class="ct-sub-right">
+                                <strong>Options</strong>
+                                <em> (Liste de toutes les options ajout&#233;es &#224; l'abonnement)</em>
+                                <ul>
+                                    <t t-if="options_lines">
+                                        <t t-foreach="options_lines" t-as="line">
+                                            <li>
+                                                <t t-esc="line.product_id.name"/> :
+                                                <t t-esc="'{:,.2f}'.format(line.price_subtotal)"/> MAD
+                                            </li>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <li style="color:#888;">Aucune option</li>
+                                    </t>
+                                </ul>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- ──────────── Duo / Famille ──────────── -->
+                    <t t-if="doc.family_member_ids">
+                        <p style="font-weight:bold; margin:4px 0 2px;">Si abonnement Duo / Famille..</p>
+                        <p style="color:#0f3460; margin-bottom:4px;">Informations adh&#233;rents affili&#233;s</p>
+                        <table style="font-size:8.5pt; margin-bottom:6px;">
+                            <tr>
+                                <th class="ct-fam-th">Nom</th>
+                                <th class="ct-fam-th">Pr&#233;nom</th>
+                                <th class="ct-fam-th">CIN</th>
+                                <th class="ct-fam-th">T&#233;l&#233;phone</th>
+                                <th class="ct-fam-th">Email</th>
+                            </tr>
+                            <t t-foreach="doc.family_member_ids" t-as="mbr">
+                                <tr>
+                                    <td class="ct-fam-td"><t t-esc="mbr.lastname or ''"/></td>
+                                    <td class="ct-fam-td"><t t-esc="mbr.firstname or ''"/></td>
+                                    <td class="ct-fam-td"><t t-esc="mbr.cin if 'cin' in mbr._fields else '.....'"/></td>
+                                    <td class="ct-fam-td"><t t-esc="mbr.phone or '.....'"/></td>
+                                    <td class="ct-fam-td"><t t-esc="mbr.email or '.....'"/></td>
+                                </tr>
+                            </t>
+                        </table>
+                    </t>
+
+                    <!-- ──────────── Total ──────────── -->
+                    <div class="ct-total">
+                        Total &#224; payer :
+                        <t t-esc="'{:,.2f}'.format(doc.amount_total)"/>
+                        <span style="letter-spacing:4px;"> MAD</span>
+                    </div>
+
+                    <!-- ──────────── MODES DE PAIEMENT ──────────── -->
+                    <table style="margin-bottom:12px;">
+                        <tr>
+                            <td class="ct-section-hdr">MODES DE PAIEMENT</td>
+                        </tr>
+                        <tr>
+                            <td class="ct-payment-cell">
+                                <p>L'abonnement est payable selon le mode suivant :
+                                    <strong>
+                                        <t t-esc="doc.payment_term_id.name if doc.payment_term_id else '.....'"/>
+                                    </strong>
+                                </p>
+                                <ul style="font-size:8.5pt; color:#333;">
+                                    <li>Carte bancaire (1 fois)</li>
+                                    <li>Carte bancaire N fois</li>
+                                    <li>Virement</li>
+                                    <li>Ch&#232;que</li>
+                                    <li>Esp&#232;ce</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- ──────────── SIGNATURE ──────────── -->
+                    <table>
+                        <tr>
+                            <td class="ct-sig-empty"/>
+                            <td class="ct-sig-box">
+                                <div class="ct-sig-title">Signature &#233;lectronique du Membre</div>
+                                <div class="ct-sig-sub">(Lu et approuv&#233;)</div>
+                                <div class="ct-sig-sub">
+                                    <t t-if="doc.signed_by">
+                                        <t t-esc="doc.signed_by"/>
+                                    </t>
+                                </div>
+                                <div class="ct-sig-sub">En date du :
+                                    <t t-if="doc.signed_on">
+                                        <t t-esc="doc.signed_on.strftime('%d/%m/%Y')"/>
+                                    </t>
+                                    <t t-else="">........................</t>
+                                </div>
+                                <t t-if="doc.signature">
+                                    <img class="ct-sig-img"
+                                         t-att-src="image_data_uri(doc.signature)"
+                                         alt="Signature"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="ct-sig-blank"/>
+                                </t>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- ════════════════════════════════════════════
+                     PAGE 2  –  CONDITIONS G&#201;N&#201;RALES
+                ════════════════════════════════════════════════ -->
+                <div class="page" style="page-break-before: always;">
+                    <style>
+                        .ct2-body { font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; color: #1a1a1a; }
+                        .ct2-header { width: 100%; margin-bottom: 6px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+                        .ct2-title-main { text-align: center; color: #0f3460; font-size: 20pt; font-weight: bold; margin: 8px 0 14px; }
+                        .ct2-section { font-weight: bold; font-size: 8pt; margin-top: 8px; margin-bottom: 2px; }
+                        .ct2-cols { display: table; width: 100%; border-spacing: 10px; }
+                        .ct2-col { display: table-cell; width: 50%; vertical-align: top; }
+                        .ct2-body p { margin: 0 0 4px; line-height: 1.45; }
+                    </style>
+
+                    <!-- Header page 2 -->
+                    <table class="ct2-header">
+                        <tr>
+                            <td style="width:40%;">
+                                <t t-if="logo_company.logo">
+                                    <img t-att-src="image_data_uri(logo_company.logo)" style="max-height:40px; max-width:100px;"/>
+                                </t>
+                                <div style="font-style:italic; color:#0f3460; font-size:8pt;">Contrat d'adh&#233;sion</div>
+                            </td>
+                            <td style="width:60%; text-align:right; font-size:8pt;">
+                                <div><strong>N&#176; de contrat :</strong>
+                                    <span style="color:#0f3460; font-weight:bold;"><t t-esc="doc.name"/></span>
+                                </div>
+                                <div><strong>Date :</strong>
+                                    <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>
+                                </div>
+                                <div><strong>Lieu :</strong> <t t-esc="club.city or company.city or ''"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="ct2-title-main">Conditions</div>
+
+                    <div class="ct2-body">
+                        <table style="width:100%; border-spacing:12px;">
+                            <tr>
+                                <!-- COLONNE GAUCHE -->
+                                <td style="width:50%; vertical-align:top;">
+
+                                    <p class="ct2-section">OBJET DU CONTRAT :</p>
+                                    <p>Le pr&#233;sent contrat d'abonnement a pour objet la souscription &#224; une offre donnant droit &#224; Le membre d'utiliser les installations du club, dans le respect des conditions et des modalit&#233;s d&#233;finies en page 1, ainsi que selon l'offre souscrite.</p>
+                                    <p>L'acc&#232;s aux installations est accord&#233; durant les jours et heures d'ouverture du club, conform&#233;ment aux droits inclus dans l'abonnement choisi.</p>
+                                    <p>Selon l'offre souscrite et les conditions applicables, la carte peut &#233;galement permettre l'acc&#232;s &#224; un r&#233;seau national d'installations sportives partenaires.</p>
+
+                                    <p class="ct2-section">LES CONDITIONS G&#201;N&#201;RALES ET LEUR APPLICATION :</p>
+                                    <p>Les conditions g&#233;n&#233;rales ci-dessous r&#233;gissent les relations contractuelles entre le club objet de ce contrat et le membre contractant. Aucune condition particuli&#232;re ne peut, sauf acceptation formelle et &#233;crite du club, pr&#233;valoir contre les conditions g&#233;n&#233;rales.</p>
+
+                                    <p class="ct2-section">CARTE D'ABONNEMENT ET QR CODE :</p>
+                                    <p>La carte d'abonnement est &#224; dur&#233;e d&#233;termin&#233;e suivant la dur&#233;e souscrite. En cas de perte ou de vol, le remplacement sera factur&#233; &#224; 100 DHS TTC. Le renouvellement fait l'objet d'un nouveau contrat.</p>
+                                    <p>Le client reconna&#238;t que l'acc&#232;s au club est conditionn&#233; &#224; la pr&#233;sentation de la carte d'adh&#233;sion ou d'un QR Code valide. Le code est personnel et non transf&#233;rable.</p>
+
+                                    <p class="ct2-section">TARIFICATION :</p>
+                                    <p>Le prix fix&#233; sur le contrat est indiqu&#233; en Dirhams constants. Le club se r&#233;serve la possibilit&#233; d'actualiser le prix lors de la r&#233;activation d'un nouveau contrat. Toutes prestations compl&#233;mentaires non pr&#233;vues au contrat pourront &#234;tre factur&#233;es en suppl&#233;ment.</p>
+
+                                    <p class="ct2-section">CONDITIONS D'ACC&#200;S :</p>
+                                    <p>Le membre muni de sa carte en cours de validit&#233; ou QR Code &#224; jour est autoris&#233; &#224; acc&#233;der au club et &#224; assister aux cours dans le cadre des horaires affich&#233;s. Le membre reconna&#238;t &#224; la direction du club le droit d'exclure toute personne dont l'attitude serait contraire aux bonnes m&#339;urs ou non conforme au pr&#233;sent contrat.</p>
+
+                                    <p class="ct2-section">MODALIT&#201;S DE TRANSFERT / R&#201;SILIATION :</p>
+                                    <p>Le contrat ne peut &#234;tre ni r&#233;sili&#233; ni transf&#233;r&#233;. Cependant il est possible de souscrire &#224; l'option "transfert" qui donne le droit &#224; chaque adh&#233;rent souscripteur &#224; un transfert ainsi qu'&#224; un mois de report durant l'abonnement en cours.</p>
+
+                                    <p class="ct2-section">COMMUNICATION ET DONN&#201;ES PERSONNELLES :</p>
+                                    <p>Le client consent express&#233;ment &#224; ce que ses donn&#233;es personnelles fournies dans le cadre de ce contrat soient utilis&#233;es par le club pour des communications internes au groupe. Les donn&#233;es personnelles ne seront pas partag&#233;es avec des tiers &#224; des fins commerciales sans consentement pr&#233;alable.</p>
+
+                                    <p class="ct2-section">VESTIAIRES / D&#201;P&#212;T :</p>
+                                    <p>Le membre peut utiliser des casiers individuels limit&#233;s &#224; la dur&#233;e de la s&#233;ance. Il est strictement interdit de laisser ses affaires personnelles dans les casiers apr&#232;s avoir quitt&#233; le club ; les cadenas seront automatiquement coup&#233;s sans indemnisation.</p>
+
+                                </td>
+
+                                <!-- COLONNE DROITE -->
+                                <td style="width:50%; vertical-align:top;">
+
+                                    <p class="ct2-section">R&#200;GLEMENT INT&#201;RIEUR / S&#201;CURIT&#201; ET HYGI&#200;NE :</p>
+                                    <p>Le membre d&#233;clare se conformer aux conditions g&#233;n&#233;rales et au r&#232;glement int&#233;rieur :</p>
+                                    <ul style="font-size:7.5pt; margin:2px 0 6px;">
+                                        <li>Pr&#233;sence des enfants non-inscrits exclue dans l'enceinte du club.</li>
+                                        <li>Interdiction de fumer &#224; l'int&#233;rieur de l'&#233;tablissement.</li>
+                                        <li>Port de v&#234;tements et chaussures de sport obligatoire.</li>
+                                        <li>Disposition de serviette et mat&#233;riel d'hygi&#232;ne propre.</li>
+                                        <li>Respect des horaires des cours.</li>
+                                    </ul>
+
+                                    <p class="ct2-section">ATTESTATION / CERTIFICAT M&#201;DICAL / D&#201;CHARGE M&#201;DICALE :</p>
+                                    <p>Le membre garantit avoir &#233;t&#233; examin&#233; par un m&#233;decin et &#234;tre capable de pratiquer une activit&#233; sportive. Il doit remettre au club dans les 2 jours suivant l'adh&#233;sion un certificat m&#233;dical attestant son aptitude. &#192; d&#233;faut, Le membre d&#233;charge le club de toutes r&#233;clamations r&#233;sultant de sa pratique sportive.</p>
+
+                                    <p class="ct2-section">ASSURANCES :</p>
+                                    <p>Le club est couvert par une assurance responsabilit&#233; civile. L'adh&#233;rent b&#233;n&#233;ficie d'une assurance individuelle li&#233;e &#224; la pratique des activit&#233;s sportives, souscrite lors de l'adh&#233;sion et incluse dans les conditions de l'abonnement. Cette assurance ne peut &#234;tre ni r&#233;sili&#233;e ni souscrite post&#233;rieurement &#224; la date d'adh&#233;sion.</p>
+
+                                    <p class="ct2-section">CESSION DES DROITS D'IMAGE :</p>
+                                    <p>Le client c&#232;de au club tous les droits d'image pour l'utilisation de son image dans le cadre des &#233;v&#233;nements organis&#233;s &#224; l'int&#233;rieur du club tout au long de l'ann&#233;e. Cette cession est valable ind&#233;finiment et dans le monde entier, sans r&#233;mun&#233;ration.</p>
+
+                                    <p class="ct2-section">R&#201;SILIATION &#192; L'INITIATIVE DU CLUB :</p>
+                                    <p>L'abonnement est r&#233;sili&#233; de plein droit par le club en cas de fraude dans la constitution du dossier, fausse d&#233;claration, falsification, fraude dans l'utilisation de la carte d'acc&#232;s, ou d&#233;faut de paiement. Un incident de paiement entra&#238;ne la suspension de la carte en attendant la r&#233;gularisation.</p>
+
+                                    <p class="ct2-section">SIGNATURE ET R&#201;CEPTION DU CONTRAT :</p>
+                                    <p>Le pr&#233;sent contrat peut &#234;tre sign&#233; soit sur papier soit par signature &#233;lectronique au sein du club. Dans les deux cas, le client recevra une copie du contrat. La signature &#233;lectronique aura la m&#234;me valeur l&#233;gale que la signature sur papier.</p>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+            </t>
+        </t>
+    </template>
+
+</odoo>

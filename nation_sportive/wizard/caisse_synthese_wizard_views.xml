@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="caisse_synthese_wizard_form" model="ir.ui.view">
+        <field name="name">caisse.synthese.wizard.form</field>
+        <field name="model">caisse.synthese.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Synthèse caisses">
+                <header>
+                    <button name="action_export_xlsx" string="Exporter en Excel" type="object"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Synthèse caisses</h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="company_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Total général (toutes caisses, période sélectionnée)">
+                        <group string="Vendu">
+                            <field name="amount_vendu" widget="monetary" class="fw-bold"/>
+                            <field name="order_count"/>
+                        </group>
+                        <group string="Encaissé">
+                            <field name="amount_espece" widget="monetary"/>
+                            <field name="amount_cheque" widget="monetary"/>
+                            <field name="amount_tpe" widget="monetary"/>
+                            <field name="amount_autres" widget="monetary"/>
+                            <field name="amount_total" widget="monetary" class="fw-bold"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Par jour" name="by_day">
+                            <field name="day_line_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="amount_vendu" widget="monetary" sum="Total"/>
+                                    <field name="amount_espece" widget="monetary" sum="Total"/>
+                                    <field name="amount_cheque" widget="monetary" sum="Total"/>
+                                    <field name="amount_tpe" widget="monetary" sum="Total"/>
+                                    <field name="amount_autres" widget="monetary" sum="Total"/>
+                                    <field name="amount_total" widget="monetary" sum="Total"/>
+                                    <field name="movement_count" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Par caisse" name="by_caisse">
+                            <field name="caisse_line_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="caisse_id"/>
+                                    <field name="company_id" string="Club"/>
+                                    <field name="amount_vendu" widget="monetary" sum="Total"/>
+                                    <field name="amount_espece" widget="monetary" sum="Total"/>
+                                    <field name="amount_cheque" widget="monetary" sum="Total"/>
+                                    <field name="amount_tpe" widget="monetary" sum="Total"/>
+                                    <field name="amount_autres" widget="monetary" sum="Total"/>
+                                    <field name="amount_total" widget="monetary" sum="Total"/>
+                                    <field name="movement_count" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_caisse_synthese" model="ir.actions.act_window">
+        <field name="name">Synthèse caisses</field>
+        <field name="res_model">caisse.synthese.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_caisse_synthese"
+              name="Synthèse caisses"
+              parent="menu_caisse_root"
+              action="action_caisse_synthese"
+              sequence="5"
+              groups="nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_controle_caisse"/>
+
+</odoo>
