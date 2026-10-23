@@ -522,7 +522,18 @@ class ResPartnerRFID(models.Model):
             for field, lock_flag in self._LOCKED_FIELDS.items():
                 if vals.get(field):
                     vals[lock_flag] = True
-        return super().create(vals_list)
+        # Pendant la création, bi_partner_firstname_lastname redécoupe le nom complet et
+        # réécrit prénom / nom sur la fiche neuve : ce n'est pas une modification de
+        # l'utilisateur (cf. contrôle du nom dans write), d'où le contexte.
+        partners = super(ResPartnerRFID, self.with_context(ns_partner_creating=True)).create(vals_list)
+        # Ce redécoupage coupe au premier espace et mélange prénom et nom dès que l'un
+        # des deux contient plusieurs mots : on remet ceux qui ont été saisis.
+        for partner, vals in zip(partners, vals_list):
+            fix = {f: vals[f] for f in ('first_name', 'last_name')
+                   if vals.get(f) and partner[f] != vals[f]}
+            if fix:
+                partner.write(fix)
+        return self.browse(partners.ids)
 
     def write(self, vals):
         self._apply_normalizations(vals)
@@ -544,12 +555,18 @@ class ResPartnerRFID(models.Model):
                         ))
             # Nom / prénom : modifiables uniquement par la responsable des réclamations
             # dès qu'ils sont renseignés (pas de verrou vidable, contrairement aux
-            # champs ci-dessus).
+            # champs ci-dessus). Un prénom ou un nom encore vide peut être rempli ; le nom
+            # complet peut alors suivre, à condition qu'il reste « prénom + nom ».
             for field in ('name', 'first_name', 'last_name'):
-                if field not in vals:
+                if field not in vals or self.env.context.get('ns_partner_creating'):
                     continue
                 new_value = ' '.join((vals[field] or '').split())
                 for rec in self:
+                    if field == 'name':
+                        new_first = vals.get('first_name', rec.first_name) or ''
+                        new_last = vals.get('last_name', rec.last_name) or ''
+                        if new_value == ' '.join(f'{new_first} {new_last}'.split()):
+                            continue
                     if rec[field] and new_value != ' '.join(rec[field].split()):
                         raise AccessError(_(
                             "Le nom et le prénom de « %(name)s » ne peuvent être modifiés "
@@ -611,7 +628,7 @@ class ResPartnerRFID(models.Model):
         """Abonnements confirmés de ce contact : directement (partner_id), ou via un
         abonnement famille où il a l'accès club (ex : le fils sur un abonnement famille
         acheté par le père — la commande appartient alors au client payeur, pas à lui).
-        Utilisé pour la carte (infos affichées + condition de paiement avant impression)."""
+        Utilisé pour la carte (infos affichées + abonnement en cours avant impression)."""
         self.ensure_one()
         SaleOrder = self.env['sale.order'].sudo()
         orders = SaleOrder.search([
@@ -631,13 +648,15 @@ class ResPartnerRFID(models.Model):
             ])
         return orders
 
-    def _has_paid_subscription(self):
-        """Vrai si ce contact a un abonnement confirmé ayant reçu au moins un paiement
-        (même partiel) — même définition que « CA vendu » ailleurs dans l'app (ex :
-        Suivi de caisse) : un devis confirmé sans aucun paiement n'est pas considéré
-        comme payé. Condition requise pour pouvoir imprimer sa carte."""
+    def _has_running_subscription(self):
+        """Vrai si ce contact a un abonnement en cours (subscription_state « En cours »),
+        sans regarder les factures ni les paiements. Condition requise pour pouvoir
+        imprimer sa carte."""
         self.ensure_one()
-        return any(self._is_subscription_order_paid(o) for o in self._get_relevant_subscription_orders())
+        return any(
+            o.subscription_state == '3_progress'
+            for o in self._get_relevant_subscription_orders()
+        )
 
     @staticmethod
     def _is_subscription_order_paid(order):
@@ -649,7 +668,7 @@ class ResPartnerRFID(models.Model):
     def _check_can_print_card(self):
         """Bloque l'impression de la carte membre tant que :
         - le contact n'a pas de code RFID renseigné ;
-        - le contact n'a pas d'abonnement payé (cf. _has_paid_subscription) ;
+        - le contact n'a pas d'abonnement en cours (cf. _has_running_subscription) ;
         - la carte a déjà été imprimée pour ce code RFID (il faut modifier le RFID —
           donc réimprimer une nouvelle carte physique — pour pouvoir réimprimer).
         La Superviseure Réclamations peut toujours forcer l'impression."""
@@ -673,10 +692,10 @@ class ResPartnerRFID(models.Model):
                     "physique), ou contactez la Superviseure Réclamations.",
                     name=partner.display_name,
                 ))
-            if not partner._has_paid_subscription():
+            if not partner._has_running_subscription():
                 raise UserError(_(
                     "Impossible d'imprimer la carte de « %(name)s » : aucun abonnement "
-                    "payé n'a été trouvé sur sa fiche.",
+                    "en cours n'a été trouvé sur sa fiche.",
                     name=partner.display_name,
                 ))
 

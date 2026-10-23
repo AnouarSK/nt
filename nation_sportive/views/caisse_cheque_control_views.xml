@@ -18,6 +18,7 @@
                 <field name="cheque_bearer_name"/>
                 <field name="cheque_date"/>
                 <field name="cheque_status" widget="badge"
+                       decoration-info="cheque_status == 'enclub'"
                        decoration-warning="cheque_status == 'portefeuille'"
                        decoration-success="cheque_status in ('encaisse', 'regularise')"
                        decoration-danger="cheque_status == 'impaye'"/>
@@ -28,19 +29,22 @@
                         class="btn-primary"
                         invisible="cheque_controle"
                         groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+                <button name="action_cheque_portfeuil" type="object" string="Mettre en portefeuille"
+                        class="btn-primary"
+                        invisible="cheque_status != 'enclub'"/>
                 <button name="action_cheque_encaisser" type="object" string="Encaisser"
                         class="btn-primary"
                         invisible="cheque_status not in (False, 'portefeuille')"
-                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
                 <button name="action_cheque_impaye" type="object" string="Marquer impayé"
                         class="btn-danger"
                         confirm="Confirmer que ce chèque est impayé ? L'abonnement lié sera bloqué."
                         invisible="cheque_status not in (False, 'portefeuille', 'encaisse')"
-                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
                 <button name="action_cheque_regulariser" type="object" string="Régulariser"
                         class="btn-secondary"
-                        invisible="cheque_status != 'impaye'"
-                        groups="nation_sportive.group_nation_sportive_controle_caisse"/>
+                        invisible="cheque_status not in ('impaye', 'encaisse')"
+                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
             </list>
         </field>
     </record>
@@ -58,6 +62,7 @@
                         domain="[('cheque_controle', '=', False), ('cheque_date', '&lt;=', current_date)]"/>
                 <filter name="controles" string="Contrôlés" domain="[('cheque_controle', '=', True)]"/>
                 <separator/>
+                <filter name="en_club" string="En club" domain="[('cheque_status', '=', 'enclub')]"/>
                 <filter name="en_portefeuille" string="En portefeuille" domain="[('cheque_status', 'in', (False, 'portefeuille'))]"/>
                 <filter name="encaisses" string="Encaissés" domain="[('cheque_status', '=', 'encaisse')]"/>
                 <filter name="impayes" string="Impayés" domain="[('cheque_status', '=', 'impaye')]"/>

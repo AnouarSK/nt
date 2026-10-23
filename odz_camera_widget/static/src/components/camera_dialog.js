@@ -1,6 +1,7 @@
 import { Component, useState, useRef, onMounted, onWillUnmount } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
+import { loadBundle } from "@web/core/assets";
 
 /**
  * CameraDialog
@@ -197,9 +198,15 @@ export class CameraDialog extends Component {
      * Usage: called shortly after switching to edit mode so the DOM has time to render the image element.
      * Impact: enables interactive cropping, zooming, panning, and rotation on the captured photo.
      */
-    _initEditCanvas() {
+    async _initEditCanvas() {
         const imgEl = this.editImage.el;
         if (!imgEl) return;
+
+        // Cropper.js n'est pas livré avec le module : on charge celui d'Odoo (html_editor) à la demande
+        if (!window.Cropper) {
+            await loadBundle("html_editor.assets_image_cropper");
+        }
+        if (!this.editImage.el) return;
         
         if (this.cropper) {
             this.cropper.destroy();

@@ -156,7 +156,8 @@ class CrmLead(models.Model):
             domain = (['|'] + domain if domain else []) + [('email_normalized', '=', self.email_normalized)]
         if not domain:
             return Partner
-        name = ' '.join((self.contact_name or self.name or '').lower().split())
+        full_name = ' '.join(n for n in (self.first_name, self.last_name) if n)
+        name = ' '.join((full_name or self.name or '').lower().split())
         for partner in Partner.search(domain + [('is_company', '=', False)], limit=20):
             if ' '.join((partner.name or '').lower().split()) == name:
                 return partner
@@ -360,6 +361,15 @@ class CrmLead(models.Model):
     def write(self, vals):
         self._apply_lead_normalizations(vals)
         return super().write(vals)
+
+    @api.depends('partner_id', 'first_name', 'last_name')
+    def _compute_contact_name(self):
+        """Le nom du contact suit le prénom / nom de la piste (à défaut, celui du contact lié)."""
+        super()._compute_contact_name()
+        for lead in self:
+            full_name = ' '.join(n for n in (lead.first_name, lead.last_name) if n)
+            if full_name:
+                lead.contact_name = full_name
 
     def action_set_won(self):
         """Bloque le passage en Gagné si aucun devis confirmé n'est associé."""

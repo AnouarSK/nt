@@ -3,6 +3,21 @@
 
     <!-- Override web.ImageField template -->
     <t t-name="odz_camera_widget.ImageField" t-inherit="web.ImageField" t-inherit-mode="extension">
+        <!-- Envoi d'un fichier masqué sur les photos de personnes -->
+        <xpath expr="//FileUploader" position="attributes">
+            <attribute name="t-if">manualUploadAllowed</attribute>
+        </xpath>
+        <!-- Suppression de la photo conservée pour le profil réclamation -->
+        <xpath expr="//FileUploader" position="after">
+            <button
+                t-if="!manualUploadAllowed and canDeletePersonPhoto and props.record.data[props.name] and state.isValid"
+                class="o_clear_file_button btn btn-light border-0 rounded-circle m-1 p-1"
+                data-tooltip="Clear"
+                aria-label="Clear"
+                t-on-click="onFileRemove">
+                <i class="fa fa-trash-o fa-fw"/>
+            </button>
+        </xpath>
         <xpath expr="//div[hasclass('o_image_uploader_container')]" position="inside">
             <button
                 t-if="hasCameraSupport"
@@ -18,6 +33,21 @@
 
     <!-- Override web.ContactImageField template (used on res.partner) -->
     <t t-name="odz_camera_widget.ContactImageField" t-inherit="web.ContactImageField" t-inherit-mode="extension">
+        <!-- Envoi d'un fichier masqué sur les photos de personnes -->
+        <xpath expr="//FileUploader" position="attributes">
+            <attribute name="t-if">manualUploadAllowed</attribute>
+        </xpath>
+        <!-- Suppression de la photo conservée pour le profil réclamation -->
+        <xpath expr="//FileUploader" position="after">
+            <button
+                t-if="!manualUploadAllowed and canDeletePersonPhoto and props.record.data[props.name] and state.isValid"
+                class="o_clear_file_button btn btn-light border-0 rounded-circle m-1 p-1"
+                data-tooltip="Clear"
+                aria-label="Clear"
+                t-on-click="onFileRemove">
+                <i class="fa fa-trash-o fa-fw"/>
+            </button>
+        </xpath>
         <xpath expr="//div[hasclass('o_image_uploader_container')]" position="inside">
             <button
                 t-if="hasCameraSupport"

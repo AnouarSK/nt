@@ -12,7 +12,7 @@ class IrActionsReportCardPrint(models.Model):
 
     def _render_qweb_pdf(self, report_ref, res_ids=None, data=None):
         """Verrouille l'impression de la carte membre (cf. res.partner._check_can_print_card /
-        _mark_card_printed) : abonnement payé requis, une seule impression par code RFID.
+        _mark_card_printed) : abonnement en cours requis, une seule impression par code RFID.
         Contrôle posé ici plutôt que sur un bouton dédié : la carte est imprimable depuis
         le menu Imprimer natif (form ou liste, sélection multiple), ce hook couvre donc
         tous les chemins d'impression de ce report en un seul endroit."""

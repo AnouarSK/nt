@@ -240,9 +240,10 @@ class AccountPaymentCaisse(models.Model):
 
     # Suivi du chèque : cycle de vie après encaissement en banque. Modifiable uniquement
     # via les boutons action_cheque_* (traçabilité + blocage automatique de l'abonnement
-    # en cas d'impayé). Réservé au groupe Contrôle caisse (Siège).
+    # en cas d'impayé). Réservé aux groupes Contrôle caisse (Siège) et Réclamations.
     cheque_status = fields.Selection(
         [
+            ('enclub', "En club"),
             ('portefeuille', "En portefeuille"),
             ('encaisse', "Encaissé"),
             ('impaye', "Impayé"),
@@ -250,7 +251,7 @@ class AccountPaymentCaisse(models.Model):
         ],
         string="Suivi du chèque",
         copy=False,
-        default='portefeuille',
+        default='enclub',
         readonly=True,
         tracking=True,
     )
@@ -285,9 +286,13 @@ class AccountPaymentCaisse(models.Model):
     def _check_group_controle_caisse(self):
         if self.env.su:
             return
-        if not self.env.user.has_group('nation_sportive.group_nation_sportive_controle_caisse'):
+        if not (
+            self.env.user.has_group('nation_sportive.group_nation_sportive_controle_caisse')
+            or self.env.user.has_group('nation_sportive.group_nation_sportive_superviseur_caisse_reclamations')
+        ):
             raise AccessError(_(
-                "Seul le Contrôle caisse (Siège) peut modifier le suivi de ce chèque."
+                "Seuls le Contrôle caisse (Siège) et la responsable des réclamations "
+                "peuvent modifier le suivi de ce chèque."
             ))
 
     def _check_is_cheque(self):
@@ -306,6 +311,12 @@ class AccountPaymentCaisse(models.Model):
         if not invoices:
             return self.env['sale.order']
         return invoices.mapped('invoice_line_ids.sale_line_ids.order_id').filtered('is_subscription')
+
+    def action_cheque_portfeuil(self):
+        """Chèque remonté du club au siège : il passe en portefeuille."""
+        self._check_is_cheque()
+        self.write({'cheque_status': 'portefeuille'})
+
 
     def action_cheque_encaisser(self):
         """Chèque déposé et effectivement encaissé en banque."""
