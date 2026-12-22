@@ -66,11 +66,12 @@
                     class="fw-bold"/>
                 <field name="is_reclamations_manager" invisible="1"/>
                 <field name="start_date" string="Date de début"
-                    readonly="not is_reclamations_manager"/>
+                    readonly="not is_reclamations_manager" force_save="1"/>
                 <field name="end_date" string="Date de fin"
-                    readonly="state not in ('draft', 'sent') and not is_reclamations_manager"/>
+                    readonly="not is_reclamations_manager" force_save="1"/>
                 <field name="subscription_club_id"
                     string="Club d'accès"
+                    readonly="not is_reclamations_manager" force_save="1"
                     domain="[('id', '!=', 1)]"
                     options="{'no_create': True}"
                     help="Club où l'abonnement est valable (abonnement local)"/>
@@ -183,8 +184,29 @@
                 <field name="is_reclamations_manager" column_invisible="1"/>
             </field>
             <field name="end_date" position="attributes">
-                <attribute name="readonly">state not in ('draft', 'sent') and not is_reclamations_manager</attribute>
+                <attribute name="readonly">not is_reclamations_manager</attribute>
             </field>
+        </field>
+    </record>
+
+    <!-- Formulaire natif Abonnements : il affiche aussi start_date (groupe « Subscription »)
+         et end_date (à côté du plan). Odoo combine le readonly de plusieurs occurrences
+         d'un même champ en ET : sans ceci, ces occurrences natives restaient modifiables
+         et rendaient les dates modifiables par un caissier malgré le readonly ci-dessus. -->
+    <record id="sale_subscription_order_view_form_restrict_dates" model="ir.ui.view">
+        <field name="name">sale.subscription.order.form.restrict.dates</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_subscription.sale_subscription_order_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='plan_block']/field[@name='end_date']" position="attributes">
+                <attribute name="readonly">not is_reclamations_manager</attribute>
+            </xpath>
+            <xpath expr="//group[@name='subscription_info']/field[@name='start_date'][@groups='!sales_team.group_sale_manager']" position="attributes">
+                <attribute name="readonly">not is_reclamations_manager</attribute>
+            </xpath>
+            <xpath expr="//group[@name='subscription_info']/field[@name='start_date'][@groups='sales_team.group_sale_manager']" position="attributes">
+                <attribute name="readonly">not is_reclamations_manager</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

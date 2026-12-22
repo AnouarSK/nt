@@ -48,6 +48,14 @@ class MemberHistoryPopup(models.TransientModel):
             orders = self.env['sale.order'].sudo().search([
                 ('partner_id', '=', w.partner_id.id),
             ], order='date_order desc')
+            # Abonnements d'un autre client (payeur) dont ce membre fait partie des
+            # membres famille.
+            family_members = self.env['sale.order.family.member'].sudo().search([
+                ('partner_id', '=', w.partner_id.id),
+            ])
+            member_of = {m.order_id: m for m in family_members if m.order_id not in orders}
+            orders = (orders | self.env['sale.order'].sudo().concat(*member_of)).sorted(
+                lambda o: o.date_order or fields.Datetime.from_string('1970-01-01'), reverse=True)
             payments = self.env['account.payment'].sudo().search([
                 ('partner_id', '=', w.partner_id.id),
                 ('payment_type', '=', 'inbound'),
@@ -67,6 +75,7 @@ class MemberHistoryPopup(models.TransientModel):
                         o._fields['subscription_state'].selection or []
                     ).get(o.subscription_state, o.subscription_state or ''),
                     'state': dict(o._fields['state'].selection or []).get(o.state, o.state or ''),
+                    'role': w._member_role(o, member_of.get(o)),
                 })
                 for o in orders
             ]
@@ -85,16 +94,26 @@ class MemberHistoryPopup(models.TransientModel):
             w.order_count = len(orders)
             w.payment_count = len(payments)
             w.club_count = len(orders.company_id)
-            w.summary_html = w._build_summary_html(orders, payments)
+            w.summary_html = w._build_summary_html(orders, payments, member_of)
 
-    def _build_summary_html(self, orders, payments):
+    def _member_role(self, order, family_member):
+        if not family_member:
+            return "Titulaire"
+        role = "Membre famille (payeur : %s)" % (order.partner_id.name or '')
+        if not family_member.club_access:
+            role += " — sans accès club"
+        return role
+
+    def _build_summary_html(self, orders, payments, member_of=None):
         self.ensure_one()
+        member_of = member_of or {}
         clubs = sorted(set(orders.mapped('company_id.name')))
-        parts = ["<p><strong>%s</strong> — %s devis/commande(s) trouvé(s) dans <strong>%s</strong> club(s)%s.</p>" % (
+        parts = ["<p><strong>%s</strong> — %s devis/commande(s) trouvé(s) dans <strong>%s</strong> club(s)%s%s.</p>" % (
             self.partner_id.name,
             len(orders),
             len(clubs),
             (" : " + ', '.join(clubs)) if clubs else '',
+            (", dont %s en tant que membre famille" % len(member_of)) if member_of else '',
         )]
 
         active_subs = orders.filtered(
@@ -103,12 +122,13 @@ class MemberHistoryPopup(models.TransientModel):
         if active_subs:
             parts.append("<p style='color:#2e7d32;'><strong>Abonnement(s) actif(s) :</strong></p><ul>")
             for o in active_subs:
-                parts.append("<li>%s — %s — %s : du %s au %s</li>" % (
+                parts.append("<li>%s — %s — %s : du %s au %s%s</li>" % (
                     o.company_id.name,
                     o.name,
                     o.plan_id.name or '',
                     o.start_date.strftime('%d/%m/%Y') if o.start_date else '?',
                     o.end_date.strftime('%d/%m/%Y') if o.end_date else '?',
+                    (" — %s" % self._member_role(o, member_of[o])) if o in member_of else '',
                 ))
             parts.append("</ul>")
         else:
@@ -147,6 +167,7 @@ class MemberHistoryOrderLine(models.TransientModel):
     amount_total = fields.Monetary(string="Total", currency_field='currency_id', readonly=True)
     subscription_state = fields.Char(string="État abonnement", readonly=True)
     state = fields.Char(string="État devis", readonly=True)
+    role = fields.Char(string="Rôle", readonly=True)
 
 
 class MemberHistoryPaymentLine(models.TransientModel):

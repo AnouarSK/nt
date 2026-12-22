@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fusion de clients (cf. wizard/partner_merge_wizard.py) : action « Fusionner » de la
+         liste des contacts réservée à la responsable des réclamations. -->
+    <record id="base.action_partner_merge" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(4, ref('nation_sportive.group_nation_sportive_superviseur_caisse_reclamations'))]"/>
+    </record>
+    <record id="base.action_partner_deduplicate" model="ir.actions.act_window">
+        <field name="group_ids" eval="[(4, ref('nation_sportive.group_nation_sportive_superviseur_caisse_reclamations'))]"/>
+    </record>
+
+    <record id="base_partner_merge_automatic_wizard_form_ns" model="ir.ui.view">
+        <field name="name">base.partner.merge.automatic.wizard.form.nation.sportive</field>
+        <field name="model">base.partner.merge.automatic.wizard</field>
+        <field name="inherit_id" ref="base.base_partner_merge_automatic_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='dst_partner_id']/.." position="before">
+                <div class="alert alert-info mb-2" role="status">
+                    Les fiches fusionnées sont <b>archivées</b> (pas supprimées) et un rapport
+                    détaillé de la fusion est écrit dans les notes de chaque fiche.
+                </div>
+                <div class="alert alert-warning mb-2" role="alert" invisible="not ns_merge_warning">
+                    <strong>À vérifier avant de fusionner :</strong>
+                    <field name="ns_merge_warning" nolabel="1" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='partner_ids']/list/field[@name='vat']" position="replace">
+                <field name="cin"/>
+                <field name="phone"/>
+                <field name="birth_date"/>
+                <field name="rfid_code"/>
+            </xpath>
+            <xpath expr="//button[@name='action_start_automatic_process']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_update_all_process']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

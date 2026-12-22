@@ -17,4 +17,21 @@
         sequence="10"
         groups="nation_sportive.group_meta_campaign_manager,nation_sportive.group_meta_campaign_user,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_call_center"/>
 
+    <!-- Exports ciblés (nom + téléphone) : responsable Meta uniquement -->
+    <menuitem
+        id="menu_meta_contact_export"
+        name="Exports ciblés"
+        parent="menu_meta_campaign_app"
+        action="meta_campaign_manager.action_meta_contact_export_wizard"
+        sequence="20"
+        groups="nation_sportive.group_meta_campaign_manager"/>
+
+    <menuitem
+        id="menu_meta_contact_export_log"
+        name="Historique des exports"
+        parent="menu_meta_campaign_app"
+        action="meta_campaign_manager.action_meta_contact_export_log"
+        sequence="30"
+        groups="nation_sportive.group_meta_campaign_manager"/>
+
 </odoo>

@@ -146,6 +146,10 @@
                             context="{'default_partner_id': id}"
                             invisible="not id or is_company"
                             groups="nation_sportive.group_nation_sportive_caissier,nation_sportive.group_nation_sportive_commercial,nation_sportive.group_nation_sportive_teleconseiller,nation_sportive.group_nation_sportive_superviseur_call_center,nation_sportive.group_nation_sportive_superviseur_caisse_cloture,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_admin_operationnel,nation_sportive.group_nation_sportive_manager,nation_sportive.group_nation_sportive_resp_regional,nation_sportive.group_nation_sportive_directeur_ventes,nation_sportive.group_nation_sportive_top_management"/>
+                    <field name="ns_can_export_clients" invisible="1"/>
+                    <button name="action_ns_export_clients" type="object" string="Exporter les clients (CSV)"
+                            class="btn-secondary" icon="fa-download" invisible="not ns_can_export_clients"
+                            confirm="Exporter la liste complète des clients avec leur historique de ventes ? Le fichier est volumineux (plusieurs centaines de Mo)."/>
                     <button name="action_marquer_entree" type="object" string="Marquer l'entrée" class="btn-primary" icon="fa-sign-in" invisible="not id or is_company"/>
                     <button name="action_marquer_sortie" type="object" string="Marquer la sortie" class="btn-secondary" icon="fa-sign-out" invisible="not id or is_company"/>
                     <button name="action_visite_commerciale_membre" type="object" string="Visite Commerciale"

@@ -11,8 +11,29 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 _MA_PHONE_RE = re.compile(r'^0[567]\d{8}$')
 
 
+# Seul utilisateur autorisé à exporter la liste complète des clients (bouton de la fiche)
+NS_CLIENT_EXPORT_UID = 2
+
+
 class ResPartnerRFID(models.Model):
     _inherit = 'res.partner'
+
+    ns_can_export_clients = fields.Boolean(compute='_compute_ns_can_export_clients')
+
+    def _compute_ns_can_export_clients(self):
+        allowed = self.env.uid == NS_CLIENT_EXPORT_UID
+        for partner in self:
+            partner.ns_can_export_clients = allowed
+
+    def action_ns_export_clients(self):
+        """Télécharge la liste complète des clients avec leur historique de ventes (CSV)."""
+        if self.env.uid != NS_CLIENT_EXPORT_UID:
+            raise AccessError(_("Cet export est réservé."))
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/nation_sportive/export_clients.csv',
+            'target': 'self',
+        }
 
     legacy_id = fields.Integer(string="Legacy ID (migration)", index=True, copy=False)
     
@@ -334,6 +355,10 @@ class ResPartnerRFID(models.Model):
 
     @api.constrains('phone')
     def _check_phone_format_ma(self):
+        if self.env.context.get('ns_partner_merge'):
+            # Fusion de clients : valeurs reprises des fiches fusionnées, pas une saisie
+            # (cf. base.partner.merge.automatic.wizard dans wizard/partner_merge_wizard.py).
+            return
         for record in self:
             if not record.phone:
                 continue
@@ -356,6 +381,10 @@ class ResPartnerRFID(models.Model):
 
     @api.constrains('cin')
     def _check_cin_unique(self):
+        if self.env.context.get('ns_partner_merge'):
+            # Fusion de clients : valeurs reprises des fiches fusionnées, pas une saisie
+            # (cf. base.partner.merge.automatic.wizard dans wizard/partner_merge_wizard.py).
+            return
         for record in self:
             if not record.cin:
                 continue
@@ -369,32 +398,14 @@ class ResPartnerRFID(models.Model):
                     f'Ce CIN ({record.cin}) est déjà utilisé par le client "{duplicate.name}".'
                 )
 
-    @api.constrains('name')
-    def _check_name_unique(self):
-        """Le nom (Nom + Prénom) doit être unique, comme le CIN/téléphone/email.
-        On exclut les adresses (type != 'contact', ex : adresse de facturation/livraison
-        d'une société) : celles-ci reprennent par défaut le nom de la société parente —
-        sans cette exclusion, ajouter une simple adresse à une société existante serait
-        toujours refusé."""
-        for record in self:
-            if not record.name or record.type != 'contact':
-                continue
-            duplicate = self.env['res.partner'].sudo().search([
-                ('name', '=ilike', record.name.strip()),
-                ('type', '=', 'contact'),
-                ('id', '!=', record.id),
-                ('active', '=', True),
-            ], limit=1)
-            if duplicate:
-                raise ValidationError(
-                    f'Ce nom ({record.name}) est déjà utilisé par un autre client '
-                    f'(CIN : {duplicate.cin or "-"}, téléphone : {duplicate.phone or "-"}).'
-                )
-
     @api.constrains('email')
     def _check_email_unique(self):
-        """Même règle d'unicité que le CIN/téléphone/nom, pour l'email. Comparaison
+        """Même règle d'unicité que le CIN/téléphone, pour l'email. Comparaison
         insensible à la casse (John@x.com et john@x.com sont la même adresse)."""
+        if self.env.context.get('ns_partner_merge'):
+            # Fusion de clients : valeurs reprises des fiches fusionnées, pas une saisie
+            # (cf. base.partner.merge.automatic.wizard dans wizard/partner_merge_wizard.py).
+            return
         for record in self:
             if not record.email or record.type != 'contact':
                 continue
@@ -593,10 +604,22 @@ class ResPartnerRFID(models.Model):
             vals['card_printed_user_id'] = False
         return super().write(vals)
 
+    def unlink(self):
+        if self.env.context.get('ns_partner_merge'):
+            # Fusion de clients : les fiches fusionnées sont archivées, jamais supprimées
+            # (cf. wizard/partner_merge_wizard.py).
+            self.write({'active': False})
+            return True
+        return super().unlink()
+
     def _archive_old_rfid_card(self, vals):
         """Avant d'écraser le code RFID, on conserve une trace de l'ancienne carte
         (perte, vol, casse...) dans l'historique du client — avec la date et la personne
         qui avaient saisi ce code à l'époque (pas la date d'archivage)."""
+        if self.env.context.get('ns_rfid_no_archive'):
+            # Fusion de clients : la carte est transférée telle quelle vers la fiche
+            # conservée (toujours active), ce n'est pas une ancienne carte.
+            return
         new_code = vals.get('rfid_code')
         to_create = [
             {

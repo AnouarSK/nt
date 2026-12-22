@@ -16,6 +16,7 @@
                             <list create="false" edit="false" delete="false" default_order="date_order desc">
                                 <field name="company_id" string="Club"/>
                                 <field name="name"/>
+                                <field name="role"/>
                                 <field name="date_order"/>
                                 <field name="plan_name" string="Plan" optional="show"/>
                                 <field name="start_date" optional="show"/>

@@ -24,6 +24,9 @@
                             <field name="abbreviation" placeholder="ex: NS-PAR"/>
                             <field name="club_type" placeholder="Type de club"/>
                             <field name="marque" placeholder="Marque (société mère)"/>
+                            <field name="id_ext" string="ID externe (boîtiers d'accès)"
+                                groups="base.group_system"
+                                help="Numéro du club utilisé par les boîtiers d'accès dans les appels à l'API (club_id)."/>
                         </group>
                     </group>
                 </page>
@@ -39,6 +42,7 @@
                 <field name="abbreviation" optional="show"/>
                 <field name="club_type" optional="show"/>
                 <field name="marque" optional="show"/>
+                <field name="id_ext" string="ID externe" optional="show" groups="base.group_system"/>
             </xpath>
         </field>
     </record>

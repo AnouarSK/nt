@@ -14,3 +14,4 @@ from . import contract_signature_wizard
 from . import sale_advance_payment_inv
 
 from . import wizard_rdv_reactivation
+from . import partner_merge_wizard

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Assistant d'export ciblé (numéros de téléphone) -->
+    <record id="meta_contact_export_wizard_view_form" model="ir.ui.view">
+        <field name="name">meta.contact.export.wizard.form</field>
+        <field name="model">meta.contact.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export ciblé des contacts">
+                <group>
+                    <field name="segment" widget="radio"/>
+                </group>
+                <div class="alert alert-info" role="status" invisible="not segment_help">
+                    <field name="segment_help" readonly="1" nolabel="1"/>
+                </div>
+                <group>
+                    <group string="Plage">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group string="Filtres (facultatifs)">
+                        <field name="company_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="campaign_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="segment != 'meta_leads'"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    Le fichier contient uniquement les numéros de téléphone, sans doublon.
+                    Chaque export est enregistré dans l'historique des exports.
+                </p>
+                <footer>
+                    <button name="action_export" string="Exporter (Excel)" type="object" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_meta_contact_export_wizard" model="ir.actions.act_window">
+        <field name="name">Exports ciblés</field>
+        <field name="res_model">meta.contact.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Journal des exports -->
+    <record id="meta_contact_export_log_view_list" model="ir.ui.view">
+        <field name="name">meta.contact.export.log.list</field>
+        <field name="model">meta.contact.export.log</field>
+        <field name="arch" type="xml">
+            <list string="Historique des exports" create="false" edit="false" delete="false">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="segment"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_ids" widget="many2many_tags" optional="show"/>
+                <field name="campaign_ids" widget="many2many_tags" optional="hide"/>
+                <field name="line_count" sum="Total"/>
+                <field name="attachment_id" column_invisible="1"/>
+                <button name="action_download" string="Télécharger" type="object" icon="fa-download"
+                        invisible="not attachment_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="meta_contact_export_log_view_search" model="ir.ui.view">
+        <field name="name">meta.contact.export.log.search</field>
+        <field name="model">meta.contact.export.log</field>
+        <field name="arch" type="xml">
+            <search string="Historique des exports">
+                <field name="user_id"/>
+                <field name="segment"/>
+                <group>
+                    <filter name="group_user" string="Exporté par" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_segment" string="Segment" context="{'group_by': 'segment'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_meta_contact_export_log" model="ir.actions.act_window">
+        <field name="name">Historique des exports</field>
+        <field name="res_model">meta.contact.export.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

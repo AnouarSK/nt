@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="nation_sportive.CaDashboard">
+<div class="o_ns_ca">
+
+    <!-- ══ BANDEAU SOMBRE : titre, filtres, pouls ═════════════════════ -->
+    <div class="o_ns_ca_hero">
+    <div class="o_ns_ca_wrap">
+        <header class="o_ns_ca_head">
+            <div class="o_ns_ca_brand">
+                <div class="o_ns_ca_eyebrow">Nation Sportive · Direction</div>
+                <h1 class="o_ns_ca_title">Pilotage du chiffre d'affaires</h1>
+                <div class="o_ns_ca_sub">
+                    <t t-if="state.history">Odoo + historique de l'ancien système<t t-if="historyUntilLabel"> (jusqu'au <t t-esc="historyUntilLabel"/>)</t></t>
+                    <t t-else="">Ventes et encaissements saisis dans Odoo uniquement</t>
+                    · montants TTC
+                    <t t-if="companyName"> · <b t-esc="companyName"/></t>
+                </div>
+            </div>
+            <div class="o_ns_ca_head_tools">
+                <label class="o_ns_ca_club">
+                    <i class="fa fa-building-o"/>
+                    <select t-on-change="onCompanyChange" aria-label="Club">
+                        <option value="">Tous les clubs</option>
+                        <t t-if="state.data">
+                            <t t-foreach="state.data.companies" t-as="co" t-key="co.id">
+                                <option t-att-value="co.id" t-att-selected="state.companyId === co.id" t-esc="co.name"/>
+                            </t>
+                        </t>
+                    </select>
+                    <button t-if="state.companyId" class="o_ns_ca_club_clear" title="Tous les clubs" t-on-click="clearClub">
+                        <i class="fa fa-times"/>
+                    </button>
+                </label>
+                <button t-attf-class="o_ns_ca_switch #{state.history ? 'is-on' : ''}" t-on-click="toggleHistory"
+                        role="switch" t-att-aria-checked="state.history ? 'true' : 'false'"
+                        title="Inclure les ventes et encaissements migrés de l'ancien système">
+                    <span class="o_ns_ca_switch_track"><span class="o_ns_ca_switch_knob"/></span>
+                    Historique
+                </button>
+                <button class="o_ns_ca_btn_gold" t-on-click="exportCsv" t-att-disabled="!state.data" title="Exporter la ventilation club / vendeur (CSV)">
+                    <i class="fa fa-download"/> Exporter
+                </button>
+            </div>
+        </header>
+
+        <section class="o_ns_ca_pulse" t-if="state.data">
+            <t t-foreach="state.data.pulse" t-as="p" t-key="p.key">
+                <button t-attf-class="o_ns_ca_pcard #{state.mode === p.key ? 'is-active' : ''}" t-on-click="() => this.selectPulse(p)">
+                    <div class="o_ns_ca_pcard_top">
+                        <span class="o_ns_ca_pcard_label" t-esc="p.label"/>
+                        <t t-set="dv" t-value="delta(p.current.vendu, p.previous.vendu)"/>
+                        <span t-if="dv" t-attf-class="o_ns_ca_delta #{dv.cls}" t-att-title="'Vendu ' + p.compare_label">
+                            <i t-attf-class="fa #{dv.icon}"/> <t t-esc="dv.text"/>
+                        </span>
+                    </div>
+                    <div class="o_ns_ca_pcard_main">
+                        <span class="o_ns_ca_pcard_big"><t t-esc="amt(p.current.vendu)"/><small t-esc="unit"/></span>
+                        <span class="o_ns_ca_pcard_cap"><span class="o_ns_ca_key vendu"/>Vendu</span>
+                    </div>
+                    <div class="o_ns_ca_pcard_row">
+                        <span class="o_ns_ca_pcard_cap"><span class="o_ns_ca_key encaisse"/>Encaissé</span>
+                        <span class="o_ns_ca_pcard_v"><t t-esc="amt(p.current.encaisse)"/><small t-esc="unit"/></span>
+                    </div>
+                    <div class="o_ns_ca_meter" t-att-title="'Taux d’encaissement : ' + rateLabel(p.current.encaisse, p.current.vendu)">
+                        <span t-att-style="'width:' + meterWidth(p.current.encaisse, p.current.vendu)"/>
+                    </div>
+                    <div class="o_ns_ca_pcard_foot">
+                        <span><t t-esc="num(p.current.nb_ventes)"/> vente(s)</span>
+                        <span><t t-esc="rateLabel(p.current.encaisse, p.current.vendu)"/> encaissé</span>
+                    </div>
+                </button>
+            </t>
+            <div t-attf-class="o_ns_ca_pcard o_ns_ca_custom #{state.mode === 'custom' ? 'is-active' : ''}" t-on-click="openCustom">
+                <div class="o_ns_ca_pcard_top">
+                    <span class="o_ns_ca_pcard_label"><i class="fa fa-calendar-o"/> Intervalle</span>
+                </div>
+                <div class="o_ns_ca_range">
+                    <input type="date" t-model="state.customFrom" t-att-max="state.data.today" aria-label="Du"/>
+                    <i class="fa fa-long-arrow-right"/>
+                    <input type="date" t-model="state.customTo" t-att-max="state.data.today" aria-label="Au"/>
+                </div>
+                <button class="o_ns_ca_btn_apply" t-on-click.stop="applyCustom">Afficher la période</button>
+                <div class="o_ns_ca_presets">
+                    <button t-on-click.stop="() => this.preset('yesterday')">Hier</button>
+                    <button t-on-click.stop="() => this.preset('7d')">7 j</button>
+                    <button t-on-click.stop="() => this.preset('30d')">30 j</button>
+                    <button t-on-click.stop="() => this.preset('prev_month')">Mois dernier</button>
+                    <button t-on-click.stop="() => this.preset('quarter')">Trimestre</button>
+                </div>
+            </div>
+        </section>
+    </div>
+    </div>
+
+    <div class="o_ns_ca_wrap o_ns_ca_body">
+
+    <t t-if="state.error">
+        <div class="o_ns_ca_error"><i class="fa fa-exclamation-triangle"/> <span t-esc="state.error"/></div>
+    </t>
+
+    <t t-if="state.data">
+    <t t-set="d" t-value="state.data"/>
+
+    <!-- ══ PÉRIODE SÉLECTIONNÉE ═══════════════════════════════════════ -->
+    <section t-attf-class="o_ns_ca_focus #{state.loading ? 'is-loading' : ''}">
+        <div class="o_ns_ca_nav">
+            <button class="o_ns_ca_navbtn" t-on-click="() => this.shift(-1)" title="Période précédente">
+                <i class="fa fa-angle-left"/>
+            </button>
+            <div class="o_ns_ca_nav_label">
+                <div class="o_ns_ca_eyebrow dark">Période analysée</div>
+                <div class="o_ns_ca_nav_main" t-esc="periodLabel"/>
+                <div class="o_ns_ca_nav_sub">
+                    Comparée à : <t t-esc="previousLabel"/>
+                    <span t-if="state.history and historyInPeriod" class="o_ns_ca_histtag"><i class="fa fa-history"/> inclut l'historique</span>
+                    <span t-if="!state.history and historyInPeriod" class="o_ns_ca_histtag is-off"><i class="fa fa-eye-slash"/> historique masqué</span>
+                </div>
+            </div>
+            <button class="o_ns_ca_navbtn" t-on-click="() => this.shift(1)" t-att-disabled="!canGoNext" title="Période suivante">
+                <i class="fa fa-angle-right"/>
+            </button>
+            <span t-if="state.loading" class="o_ns_ca_spin"><i class="fa fa-circle-o-notch fa-spin"/></span>
+        </div>
+
+        <!-- KPIs : un seul bandeau séparé par des filets -->
+        <div class="o_ns_ca_kpis">
+            <t t-foreach="kpis" t-as="k" t-key="k.key">
+                <div t-attf-class="o_ns_ca_kpi o_ns_ca_kpi_#{k.key} #{k.hero ? 'is-hero' : ''}">
+                    <div class="o_ns_ca_kpi_label">
+                        <span t-if="k.swatch" t-attf-class="o_ns_ca_key #{k.swatch}"/>
+                        <t t-esc="k.label"/>
+                    </div>
+                    <div class="o_ns_ca_kpi_value"><t t-esc="k.val"/><small t-if="k.unit" t-esc="k.unit"/></div>
+                    <div t-if="k.meter" class="o_ns_ca_meter light">
+                        <span t-att-style="'width:' + meterWidth(d.totals.encaisse, d.totals.vendu)"/>
+                    </div>
+                    <div class="o_ns_ca_kpi_hint">
+                        <span t-if="k.delta" t-attf-class="o_ns_ca_delta #{k.delta.cls}">
+                            <i t-attf-class="fa #{k.delta.icon}"/> <t t-esc="k.delta.text"/>
+                        </span>
+                        <span t-esc="k.hint"/>
+                    </div>
+                    <button t-if="k.drill" class="o_ns_ca_drill" t-on-click="openUnpaid">
+                        <t t-esc="k.drill"/> <i class="fa fa-long-arrow-right"/>
+                    </button>
+                </div>
+            </t>
+        </div>
+
+        <div class="o_ns_ca_grid">
+            <!-- Évolution -->
+            <div class="o_ns_ca_card">
+                <t t-set="ch" t-value="chart"/>
+                <div class="o_ns_ca_card_head">
+                    <div>
+                        <div class="o_ns_ca_eyebrow dark">Évolution <t t-esc="ch.granularity"/></div>
+                        <h3>Vendu et encaissé</h3>
+                        <div class="o_ns_ca_card_sub" t-if="ch.contextNote" t-esc="ch.contextNote"/>
+                        <div class="o_ns_ca_card_sub" t-else="">Cliquez sur une colonne pour zoomer</div>
+                    </div>
+                    <div class="o_ns_ca_legend">
+                        <span><span class="o_ns_ca_key vendu"/>Vendu</span>
+                        <span><span class="o_ns_ca_key encaisse"/>Encaissé</span>
+                    </div>
+                </div>
+                <div t-if="ch.empty" class="o_ns_ca_empty">
+                    <i class="fa fa-bar-chart"/> Aucune vente ni encaissement sur cette période.
+                </div>
+                <div t-else="" t-attf-class="o_ns_ca_chart #{ch.dense ? 'is-dense' : ''}">
+                    <div class="o_ns_ca_axis">
+                        <t t-foreach="ch.ticks" t-as="tk" t-key="tk_index">
+                            <div class="o_ns_ca_tick" t-att-style="'bottom:' + tk.pct + '%'">
+                                <span t-esc="tk.label"/>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="o_ns_ca_plot">
+                        <div t-if="ch.avg" class="o_ns_ca_ref" t-att-style="'bottom:' + ch.avg.pct + '%'">
+                            <span t-esc="ch.avg.label"/>
+                        </div>
+                        <t t-foreach="ch.bars" t-as="b" t-key="b.key">
+                            <div t-attf-class="o_ns_ca_col #{b.inRange ? '' : 'is-out'} #{state.hover === b.key ? 'is-hover' : ''} #{b.isToday ? 'is-today' : ''}"
+                                 t-on-mouseenter="() => this.onBarEnter(b)" t-on-mouseleave="onBarLeave"
+                                 t-on-click="() => this.drill(b)">
+                                <div class="o_ns_ca_bars">
+                                    <span class="o_ns_ca_bar vendu" t-att-style="'height:' + b.hV + '%'"/>
+                                    <span class="o_ns_ca_bar encaisse" t-att-style="'height:' + b.hE + '%'"/>
+                                </div>
+                                <div class="o_ns_ca_xlabel" t-esc="b.tick"/>
+                                <div t-if="state.hover === b.key"
+                                     t-attf-class="o_ns_ca_tip #{b_index &gt; ch.bars.length / 2 ? 'is-left' : ''}">
+                                    <div class="o_ns_ca_tip_title" t-esc="b.title"/>
+                                    <div class="o_ns_ca_tip_row"><span class="o_ns_ca_key vendu"/>Vendu <b t-esc="money(b.vendu)"/></div>
+                                    <div class="o_ns_ca_tip_row"><span class="o_ns_ca_key encaisse"/>Encaissé <b t-esc="money(b.encaisse)"/></div>
+                                    <div class="o_ns_ca_tip_row o_ns_ca_tip_muted">Taux <b t-esc="rateLabel(b.encaisse, b.vendu)"/></div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modes de paiement -->
+            <div class="o_ns_ca_card">
+                <div class="o_ns_ca_card_head">
+                    <div>
+                        <div class="o_ns_ca_eyebrow dark">Répartition</div>
+                        <h3>Encaissé par mode</h3>
+                    </div>
+                </div>
+                <div class="o_ns_ca_modes">
+                    <t t-foreach="modes" t-as="m" t-key="m.key">
+                        <div class="o_ns_ca_mode">
+                            <div class="o_ns_ca_mode_top">
+                                <span class="o_ns_ca_mode_name" t-esc="m.label"/>
+                                <span class="o_ns_ca_mode_share"><t t-esc="m.share"/> %</span>
+                            </div>
+                            <div class="o_ns_ca_track"><span class="encaisse" t-att-style="'width:' + m.width"/></div>
+                            <div class="o_ns_ca_mode_foot">
+                                <span class="o_ns_ca_mode_amount"><t t-esc="money(m.amount)"/></span>
+                                <span><t t-esc="num(m.count)"/> opération(s)</span>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ SOURCES DU CA + PRODUITS VENDUS ═════════════════════════ -->
+        <div class="o_ns_ca_grid o_ns_ca_grid_even">
+            <div class="o_ns_ca_card">
+                <t t-set="src" t-value="sources"/>
+                <div class="o_ns_ca_card_head">
+                    <div>
+                        <div class="o_ns_ca_eyebrow dark">Origine des ventes</div>
+                        <h3>Sources du CA vendu</h3>
+                        <div class="o_ns_ca_card_sub">Part du CA vendu par canal · survolez pour le détail</div>
+                    </div>
+                </div>
+                <div t-if="src.empty" class="o_ns_ca_empty"><i class="fa fa-pie-chart"/> Aucune vente sur cette période.</div>
+                <t t-else="">
+                    <div class="o_ns_ca_srcbar" role="img" aria-label="Répartition du CA vendu par source">
+                        <t t-foreach="src.segments" t-as="sg" t-key="sg.key">
+                            <span t-attf-class="o_ns_ca_seg o_ns_ca_src_#{sg.key}" t-att-style="'width:' + sg.width" t-att-title="sg.title">
+                                <t t-if="sg.inside" t-esc="pctLabel(sg.share)"/>
+                            </span>
+                        </t>
+                    </div>
+                    <div class="o_ns_ca_srclist">
+                        <t t-foreach="src.rows" t-as="sr" t-key="sr.key">
+                            <div t-attf-class="o_ns_ca_srcrow #{sr.amount ? '' : 'is-zero'}" t-att-title="sr.help">
+                                <span t-attf-class="o_ns_ca_srcdot o_ns_ca_src_#{sr.key}"/>
+                                <span class="o_ns_ca_srcname" t-esc="sr.label"/>
+                                <span class="o_ns_ca_srcnb"><t t-esc="num(sr.nb)"/> vte</span>
+                                <span class="o_ns_ca_srcamt" t-esc="money(sr.amount)"/>
+                                <span class="o_ns_ca_srcpct" t-esc="pctLabel(sr.share)"/>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </div>
+
+            <div class="o_ns_ca_card">
+                <t t-set="pr" t-value="products"/>
+                <div class="o_ns_ca_card_head">
+                    <div>
+                        <div class="o_ns_ca_eyebrow dark">Catalogue</div>
+                        <h3>Produits vendus <span class="o_ns_ca_count" t-esc="pr.total"/></h3>
+                        <div class="o_ns_ca_card_sub"><t t-esc="num(pr.qty)"/> article(s) vendu(s) · classés par CA TTC</div>
+                    </div>
+                    <button t-if="pr.hasMore" class="o_ns_ca_link" t-on-click="toggleProducts">
+                        <t t-if="state.showAllProducts">Afficher le top 10</t>
+                        <t t-else="">Voir les <t t-esc="pr.total"/> produits</t>
+                    </button>
+                </div>
+                <div t-if="!pr.total" class="o_ns_ca_empty"><i class="fa fa-cube"/> Aucun produit vendu sur cette période.</div>
+                <div t-else="" t-attf-class="o_ns_ca_prodwrap #{state.showAllProducts ? 'is-all' : ''}">
+                    <table class="o_ns_ca_prod">
+                        <thead>
+                            <tr>
+                                <th class="o_ns_ca_th_rank">#</th>
+                                <th>Produit</th>
+                                <th class="o_ns_ca_th_num">Qté</th>
+                                <th class="o_ns_ca_th_num">CA TTC</th>
+                                <th class="o_ns_ca_th_num">Part</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="pr.rows" t-as="pp" t-key="pp.id">
+                                <tr>
+                                    <td class="o_ns_ca_td_rank"><span t-attf-class="o_ns_ca_rank #{rankClass(pp_index)}" t-esc="pp_index + 1"/></td>
+                                    <td class="o_ns_ca_prodname">
+                                        <div t-esc="pp.name" t-att-title="pp.name"/>
+                                        <div class="o_ns_ca_track sm left"><span class="vendu" t-att-style="'width:' + pp.width"/></div>
+                                    </td>
+                                    <td class="o_ns_ca_num" t-esc="num(pp.qty)"/>
+                                    <td class="o_ns_ca_num" t-esc="money(pp.amount)"/>
+                                    <td class="o_ns_ca_num o_ns_ca_strong" t-esc="pctLabel(pp.share)"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot t-if="pr.hasMore and !state.showAllProducts">
+                            <tr>
+                                <td/>
+                                <td><t t-esc="pr.restCount"/> autre(s) produit(s)</td>
+                                <td/>
+                                <td class="o_ns_ca_num" t-esc="money(pr.restAmount)"/>
+                                <td/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ VENTILATION CLUB / VENDEUR ═════════════════════════════ -->
+        <div class="o_ns_ca_card o_ns_ca_table_card">
+            <div class="o_ns_ca_card_head">
+                <div>
+                    <div class="o_ns_ca_eyebrow dark">Classement</div>
+                    <div class="o_ns_ca_tabs" t-if="!state.companyId">
+                        <button t-attf-class="#{state.view === 'clubs' ? 'is-active' : ''}" t-on-click="() => this.setView('clubs')">
+                            Par club <span class="o_ns_ca_count" t-esc="d.clubs.length"/>
+                        </button>
+                        <button t-attf-class="#{state.view === 'sellers' ? 'is-active' : ''}" t-on-click="() => this.setView('sellers')">
+                            Par vendeur <span class="o_ns_ca_count" t-esc="d.sellers.length"/>
+                        </button>
+                    </div>
+                    <h3 t-else="">Vendeurs · <t t-esc="companyName"/></h3>
+                </div>
+                <div class="o_ns_ca_table_tools">
+                    <t t-if="showClubs">
+                        <button class="o_ns_ca_link" t-on-click="() => this.expandAll(true)">Tout déplier</button>
+                        <span class="o_ns_ca_sep"/>
+                        <button class="o_ns_ca_link" t-on-click="() => this.expandAll(false)">Tout replier</button>
+                    </t>
+                    <label class="o_ns_ca_search">
+                        <i class="fa fa-search"/>
+                        <input type="search" placeholder="Rechercher un club ou un vendeur" t-att-value="state.search" t-on-input="onSearch"/>
+                    </label>
+                </div>
+            </div>
+
+            <div t-if="!d.clubs.length" class="o_ns_ca_empty">
+                <i class="fa fa-inbox"/> Aucune donnée sur cette période.
+            </div>
+            <div t-else="" class="o_ns_ca_table_wrap">
+                <t t-set="sc" t-value="scale"/>
+                <table class="o_ns_ca_table">
+                    <thead>
+                        <tr>
+                            <th class="o_ns_ca_th_rank">#</th>
+                            <th class="o_ns_ca_th_name" t-on-click="() => this.sortBy('name')">
+                                <t t-if="showClubs">Club</t><t t-else="">Vendeur</t>
+                                <i t-attf-class="fa #{sortIcon('name')}"/>
+                            </th>
+                            <th class="o_ns_ca_th_num" t-on-click="() => this.sortBy('vendu')">
+                                <span class="o_ns_ca_key vendu"/>CA vendu <i t-attf-class="fa #{sortIcon('vendu')}"/>
+                            </th>
+                            <th class="o_ns_ca_th_num" t-on-click="() => this.sortBy('encaisse')">
+                                <span class="o_ns_ca_key encaisse"/>CA encaissé <i t-attf-class="fa #{sortIcon('encaisse')}"/>
+                            </th>
+                            <th class="o_ns_ca_th_num" t-on-click="() => this.sortBy('rate')">
+                                Taux <i t-attf-class="fa #{sortIcon('rate')}"/>
+                            </th>
+                            <th class="o_ns_ca_th_num" t-on-click="() => this.sortBy('nb_ventes')">
+                                Ventes <i t-attf-class="fa #{sortIcon('nb_ventes')}"/>
+                            </th>
+                            <th class="o_ns_ca_th_num" t-on-click="() => this.sortBy('basket')">
+                                Panier moyen <i t-attf-class="fa #{sortIcon('basket')}"/>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Vue club → vendeurs -->
+                        <t t-if="showClubs">
+                            <t t-foreach="rows" t-as="c" t-key="c.id">
+                                <t t-set="isOpen" t-value="state.expanded[c.id] or (state.search and c.sellers.length)"/>
+                                <tr t-attf-class="o_ns_ca_tr_club #{isOpen ? 'is-open' : ''}" t-on-click="() => this.toggleClub(c)">
+                                    <td class="o_ns_ca_td_rank"><span t-attf-class="o_ns_ca_rank #{rankClass(c_index)}" t-esc="c_index + 1"/></td>
+                                    <td class="o_ns_ca_td_name">
+                                        <i t-attf-class="fa #{isOpen ? 'fa-angle-down' : 'fa-angle-right'} o_ns_ca_caret"/>
+                                        <span class="o_ns_ca_name" t-esc="c.name"/>
+                                        <span class="o_ns_ca_badge"><t t-esc="c.sellers.length"/> vend.</span>
+                                        <button t-if="c.id" class="o_ns_ca_zoom" title="Voir ce club seul" t-on-click.stop="() => this.focusClub(c)">
+                                            <i class="fa fa-search-plus"/>
+                                        </button>
+                                    </td>
+                                    <t t-call="nation_sportive.CaDashboard.cells"><t t-set="r" t-value="c"/></t>
+                                </tr>
+                                <t t-if="isOpen">
+                                    <t t-foreach="c.sellers" t-as="s" t-key="s.key">
+                                        <tr class="o_ns_ca_tr_seller">
+                                            <td/>
+                                            <td class="o_ns_ca_td_name"><span class="o_ns_ca_dot"/><t t-esc="s.name"/></td>
+                                            <t t-call="nation_sportive.CaDashboard.cells"><t t-set="r" t-value="s"/></t>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </t>
+                        </t>
+                        <!-- Vue vendeurs à plat -->
+                        <t t-else="">
+                            <t t-foreach="rows" t-as="s" t-key="s.key">
+                                <tr class="o_ns_ca_tr_flat">
+                                    <td class="o_ns_ca_td_rank"><span t-attf-class="o_ns_ca_rank #{rankClass(s_index)}" t-esc="s_index + 1"/></td>
+                                    <td class="o_ns_ca_td_name">
+                                        <span class="o_ns_ca_name" t-esc="s.name"/>
+                                        <span t-if="!state.companyId" class="o_ns_ca_badge" t-esc="s.club_name"/>
+                                    </td>
+                                    <t t-call="nation_sportive.CaDashboard.cells"><t t-set="r" t-value="s"/></t>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td/>
+                            <td>Total</td>
+                            <td class="o_ns_ca_num" t-esc="money(d.totals.vendu)"/>
+                            <td class="o_ns_ca_num" t-esc="money(d.totals.encaisse)"/>
+                            <td class="o_ns_ca_num" t-esc="rateLabel(d.totals.encaisse, d.totals.vendu)"/>
+                            <td class="o_ns_ca_num" t-esc="num(d.totals.nb_ventes)"/>
+                            <td class="o_ns_ca_num" t-esc="money(basket(d.totals.vendu, d.totals.nb_ventes))"/>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+    </t>
+
+    <div t-elif="state.loading" class="o_ns_ca_loader">
+        <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+        <span>Chargement…</span>
+    </div>
+
+    <footer class="o_ns_ca_foot">
+        <b>CA vendu</b> : commandes confirmées dans la période (montant TTC). ·
+        <b>CA encaissé</b> : paiements enregistrés en caisse dans la période (hors annulés / rejetés), y compris ceux qui règlent des ventes antérieures. ·
+        Le club de l'encaissé est celui de la caisse ; le vendeur est celui de la commande payée. ·
+        <b>Historique</b> (interrupteur en haut) : ventes migrées de montant non nul et leurs paiements, rattachés au club de la commande ; sans vendeur, ils apparaissent sous « Ancien système ». Dans l'ancien système, chaque vente était réglée le jour même (taux d'encaissement de 100 %). Le bouton « Voir les ventes » ne concerne que les ventes saisies dans Odoo.
+    </footer>
+
+    </div>
+</div>
+</t>
+
+<!-- Cellules chiffrées communes (club, vendeur) -->
+<t t-name="nation_sportive.CaDashboard.cells">
+    <td class="o_ns_ca_num">
+        <div t-esc="money(r.vendu)"/>
+        <div class="o_ns_ca_track sm"><span class="vendu" t-att-style="'width:' + barW(r.vendu, sc.vendu)"/></div>
+    </td>
+    <td class="o_ns_ca_num">
+        <div t-esc="money(r.encaisse)"/>
+        <div class="o_ns_ca_track sm"><span class="encaisse" t-att-style="'width:' + barW(r.encaisse, sc.encaisse)"/></div>
+    </td>
+    <td class="o_ns_ca_num"><t t-esc="rateLabel(r.encaisse, r.vendu)"/></td>
+    <td class="o_ns_ca_num"><t t-esc="num(r.nb_ventes)"/></td>
+    <td class="o_ns_ca_num"><t t-esc="money(basket(r.vendu, r.nb_ventes))"/></td>
+</t>
+</templates>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Liste des ventes non soldées ouverte depuis le tableau de bord (lecture seule) -->
+    <record id="view_sale_order_ns_reste_list" model="ir.ui.view">
+        <field name="name">sale.order.list.ns.reste</field>
+        <field name="model">sale.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Ventes non soldées" create="false" edit="false" delete="false"
+                  default_order="date_order desc"
+                  decoration-danger="ns_amount_encaisse == 0"
+                  decoration-warning="ns_amount_encaisse &gt; 0">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="name" string="Commande"/>
+                <field name="date_order" string="Date" widget="date"/>
+                <field name="partner_id" string="Client"/>
+                <field name="company_id" string="Club"/>
+                <field name="user_id" string="Vendeur" widget="many2one_avatar_user"/>
+                <field name="amount_total" string="Montant TTC" sum="Total"/>
+                <field name="ns_amount_encaisse" sum="Total"/>
+                <field name="ns_amount_reste" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Tableau de bord « Pilotage du chiffre d'affaires » — Top Management -->
+    <record id="action_ns_ca_dashboard" model="ir.actions.client">
+        <field name="name">Pilotage CA</field>
+        <field name="tag">nation_sportive_ca_dashboard</field>
+    </record>
+
+    <menuitem id="menu_ns_ca_dashboard"
+              name="Pilotage CA"
+              web_icon="nation_sportive,static/description/icon_ca.svg"
+              action="action_ns_ca_dashboard"
+              sequence="2"
+              groups="nation_sportive.group_nation_sportive_top_management"/>
+</odoo>

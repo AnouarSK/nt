@@ -17,6 +17,7 @@
         'views/meta_campaign_line_views.xml',
         'views/meta_lead_assignment_wizard_views.xml',
         'views/crm_lead_meta_views.xml',
+        'views/meta_contact_export_views.xml',
         'data/menu_items.xml',
     ],
     'license': 'LGPL-3',

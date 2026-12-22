@@ -23,9 +23,38 @@
             <xpath expr="//search" position="inside">
                 <field name="rdv_apporteur_id"/>
                 <filter name="ns_from_rdv" string="Issues d'un RDV" domain="[('rdv_id', '!=', False)]"/>
+                <separator/>
+                <field name="ns_duration_months"/>
+                <filter name="ns_duration_0" string="Moins d'un mois" domain="[('ns_duration_months', '=', 0), ('start_date', '!=', False), ('end_date', '!=', False)]"/>
+                <filter name="ns_duration_1" string="1 mois" domain="[('ns_duration_months', '=', 1)]"/>
+                <filter name="ns_duration_3" string="3 mois" domain="[('ns_duration_months', '=', 3)]"/>
+                <filter name="ns_duration_6" string="6 mois" domain="[('ns_duration_months', '=', 6)]"/>
+                <filter name="ns_duration_12" string="12 mois" domain="[('ns_duration_months', '=', 12)]"/>
+                <filter name="ns_duration_24" string="24 mois" domain="[('ns_duration_months', '=', 24)]"/>
+                <filter name="ns_duration_more_24" string="Plus de 24 mois" domain="[('ns_duration_months', '&gt;', 24)]"/>
                 <group>
                     <filter name="ns_group_apporteur" string="Apporteur RDV" context="{'group_by': 'rdv_apporteur_id'}"/>
                 </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Mêmes filtres de durée dans la recherche des abonnements -->
+    <record id="sale_subscription_view_search_ns_duration" model="ir.ui.view">
+        <field name="name">sale.order.subscription.search.ns.duration</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_subscription.sale_subscription_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <field name="ns_duration_months"/>
+                <filter name="ns_duration_0" string="Moins d'un mois" domain="[('ns_duration_months', '=', 0), ('start_date', '!=', False), ('end_date', '!=', False)]"/>
+                <filter name="ns_duration_1" string="1 mois" domain="[('ns_duration_months', '=', 1)]"/>
+                <filter name="ns_duration_3" string="3 mois" domain="[('ns_duration_months', '=', 3)]"/>
+                <filter name="ns_duration_6" string="6 mois" domain="[('ns_duration_months', '=', 6)]"/>
+                <filter name="ns_duration_12" string="12 mois" domain="[('ns_duration_months', '=', 12)]"/>
+                <filter name="ns_duration_24" string="24 mois" domain="[('ns_duration_months', '=', 24)]"/>
+                <filter name="ns_duration_more_24" string="Plus de 24 mois" domain="[('ns_duration_months', '&gt;', 24)]"/>
             </xpath>
         </field>
     </record>

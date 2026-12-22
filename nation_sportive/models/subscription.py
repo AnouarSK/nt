@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import SQL
 
 
 class Subscription(models.Model):
@@ -71,6 +72,46 @@ class Subscription(models.Model):
         today = _date.today()
         for o in self:
             o.days_until_expiry = (o.end_date - today).days if o.end_date else 0
+
+    # Durée en mois, déduite des dates (date de fin = début + durée du plan - 1 jour).
+    # Non stockée (calcul à la volée sur l'historique) ; la recherche est faite en SQL pour
+    # pouvoir filtrer par durée.
+    ns_duration_months = fields.Integer(
+        string="Durée (mois)",
+        compute='_compute_ns_duration_months',
+        search='_search_ns_duration_months',
+    )
+
+    @api.depends('start_date', 'end_date')
+    def _compute_ns_duration_months(self):
+        for o in self:
+            if not o.start_date or not o.end_date:
+                o.ns_duration_months = 0
+                continue
+            delta = relativedelta(o.end_date + relativedelta(days=1), o.start_date)
+            # Arrondi au mois le plus proche (fins de mois, ex. 31/01 + 1 mois)
+            o.ns_duration_months = delta.years * 12 + delta.months + (1 if delta.days >= 15 else 0)
+
+    def _search_ns_duration_months(self, operator, value):
+        # Même calcul que _compute_ns_duration_months, en SQL
+        months = SQL("""(
+            EXTRACT(YEAR FROM AGE(so.end_date + 1, so.start_date)) * 12
+            + EXTRACT(MONTH FROM AGE(so.end_date + 1, so.start_date))
+            + CASE WHEN EXTRACT(DAY FROM AGE(so.end_date + 1, so.start_date)) >= 15 THEN 1 ELSE 0 END
+        )::int""")
+        if operator in ('in', 'not in'):
+            values = [int(v) for v in value if v is not False and v is not None]
+            condition = SQL("%s = ANY(%s)", months, values)
+            positive = 'in' if operator == 'in' else 'not in'
+        elif operator in ('<', '>', '<=', '>='):
+            condition = SQL("%s " + operator + " %s", months, int(value))
+            positive = 'in'
+        else:
+            return NotImplemented
+        query = SQL(
+            "SELECT so.id FROM sale_order so WHERE so.start_date IS NOT NULL "
+            "AND so.end_date IS NOT NULL AND %s", condition)
+        return [('id', positive, query)]
 
     offer_id = fields.Many2one(
         'subscription.offer',
@@ -206,13 +247,20 @@ class Subscription(models.Model):
         - si le client payeur a lui-même accès au club via cet abonnement
           (payeur_has_access) ET qu'il a déjà un abonnement EN COURS (« 3_progress » —
           pas un abonnement en attente/bloqué, « 4_paused ») : le lendemain de la fin de
-          cet abonnement (comportement standard de continuité) ;
+          cet abonnement (comportement standard de continuité). Compte aussi bien un
+          abonnement dont il est le payeur qu'un abonnement (famille) d'un autre client
+          dont il est l'un des membres famille avec « Accès club » coché ;
         - sinon (payeur_has_access décoché, ou aucun abonnement en cours) : aujourd'hui.
         """
         today = fields.Date.context_today(self)
         if payeur_has_access and partner:
             last_sub = self.env['sale.order'].sudo().search([
+                '|',
                 ('partner_id', '=', partner.id),
+                ('family_member_ids', 'any', [
+                    ('partner_id', '=', partner.id),
+                    ('club_access', '=', True),
+                ]),
                 ('is_subscription', '=', True),
                 ('subscription_state', '=', '3_progress'),
                 ('end_date', '>=', today),
@@ -221,10 +269,12 @@ class Subscription(models.Model):
                 return last_sub.end_date + relativedelta(days=1)
         return today
 
-    @api.onchange('payeur_has_access')
+    @api.onchange('payeur_has_access', 'partner_id')
     def _onchange_payeur_has_access_start_date(self):
-        """Recalcule la date de début quand on coche/décoche l'accès du client payeur
-        (cf. _compute_auto_start_date pour le détail de la logique)."""
+        """Recalcule la date de début quand on coche/décoche l'accès du client payeur, ou
+        quand on change de client : sinon, si l'offre est choisie avant le client, l'écran
+        garde « aujourd'hui » au lieu du lendemain de son abonnement en cours (cf.
+        _compute_auto_start_date pour le détail de la logique)."""
         self.start_date = self._compute_auto_start_date(self.partner_id, self.payeur_has_access)
         if self.plan_id and self.start_date:
             period = self._plan_billing_period_delta(self.plan_id)
@@ -350,8 +400,14 @@ class Subscription(models.Model):
                 partner = self.env['res.partner'].browse(vals.get('partner_id'))
                 payeur_has_access = vals.get('payeur_has_access', True)
                 vals['start_date'] = self._compute_auto_start_date(partner, payeur_has_access)
+                self._check_can_set_subscription_club(
+                    vals.get('subscription_club_id'), vals.get('company_id') or self.env.company.id)
             plan_id = vals.get('plan_id')
             start_date = vals.get('start_date')
+            if not is_privileged and 'end_date' in vals:
+                # Idem pour la date de fin : toujours celle calculée (plan + début),
+                # jamais une valeur saisie par le caissier.
+                vals['end_date'] = self._get_end_date_from_plan(plan_id, start_date) or False
             if plan_id and start_date and 'end_date' not in vals:
                 end_date = self._get_end_date_from_plan(plan_id, start_date)
                 if end_date is not None:
@@ -429,12 +485,13 @@ class Subscription(models.Model):
         orders._auto_link_opportunity()
 
     def _check_can_edit_subscription_dates(self, vals=None):
-        """La date de début est toujours calculée automatiquement (cf.
-        _compute_auto_start_date) : seule la responsable des réclamations peut la
-        modifier manuellement, à tout moment (avant ou après confirmation du devis).
-        La date de fin reste modifiable librement avant confirmation (brouillon / devis
-        envoyé) ; après confirmation, seule la responsable des réclamations peut aussi
-        la modifier.
+        """Les dates de début et de fin sont toujours calculées automatiquement (début :
+        cf. _compute_auto_start_date ; fin : plan + début) : seule la responsable des
+        réclamations peut les modifier manuellement, à tout moment (avant ou après
+        confirmation du devis).
+        Avant confirmation (brouillon / devis envoyé), les autres utilisateurs ne peuvent
+        écrire que les valeurs recalculées automatiquement (changement d'offre, de client,
+        de « payeur a accès »...) ; après confirmation, plus aucune modification.
         Contrôle côté serveur (pas seulement readonly en vue) : le readonly sur le champ
         du formulaire de commande ne protège que cet écran précis — il ne bloque pas la
         liste de l'app Abonnements (multi_edit), ni un import, ni un appel API. Seul un
@@ -444,25 +501,60 @@ class Subscription(models.Model):
         ):
             return
         vals = vals or {}
-        if 'start_date' in vals:
-            new_start = vals['start_date']
-            if isinstance(new_start, str):
-                new_start = fields.Date.from_string(new_start)
-            today = fields.Date.context_today(self)
-            if new_start not in (today, today + relativedelta(days=1)):
-                raise AccessError(_(
-                    "La date de début est fixée automatiquement (aujourd'hui, ou lendemain "
-                    "de la fin de l'abonnement en cours du client payeur). Seule la "
-                    "Superviseure Réclamations peut la modifier."
-                ))
         for order in self:
             if order.state not in ('draft', 'sent'):
                 raise AccessError(_(
                     "Seule la responsable des réclamations peut modifier les dates de "
                     "l'abonnement (début / fin) après confirmation du devis."
                 ))
+            new_start = (
+                fields.Date.to_date(vals['start_date']) if 'start_date' in vals
+                else order.start_date
+            ) or False
+            if 'start_date' in vals and new_start != order.start_date:
+                partner = (
+                    self.env['res.partner'].browse(vals['partner_id'])
+                    if 'partner_id' in vals else order.partner_id
+                )
+                payeur_has_access = vals.get('payeur_has_access', order.payeur_has_access)
+                if new_start != self._compute_auto_start_date(partner, payeur_has_access):
+                    raise AccessError(_(
+                        "La date de début est fixée automatiquement (aujourd'hui, ou "
+                        "lendemain de la fin de l'abonnement en cours du client payeur). "
+                        "Seule la Superviseure Réclamations peut la modifier."
+                    ))
+            if 'end_date' in vals:
+                new_end = fields.Date.to_date(vals['end_date']) or False
+                if new_end != order.end_date:
+                    plan_id = vals.get('plan_id', order.plan_id.id)
+                    expected_end = self._get_end_date_from_plan(plan_id, new_start) or False
+                    if new_end != expected_end:
+                        raise AccessError(_(
+                            "La date de fin est calculée automatiquement (offre / plan + "
+                            "date de début). Seule la Superviseure Réclamations peut la "
+                            "modifier."
+                        ))
+
+    def _check_can_set_subscription_club(self, club_id, company_id):
+        """Le club d'accès n'est modifiable que par la Superviseure Réclamations. Les autres
+        utilisateurs gardent la valeur automatique : le club de la vente (devis, offre
+        locale) ou aucun (offre multiclub). Contrôle côté serveur : le readonly de la vue
+        ne protège ni l'édition en liste, ni l'import, ni l'API."""
+        if self.env.su or self.env.user.has_group(
+            'nation_sportive.group_nation_sportive_superviseur_caisse_reclamations'
+        ):
+            return
+        if club_id and club_id != company_id:
+            raise AccessError(_(
+                "Seule la Superviseure Réclamations peut modifier le club d'accès de "
+                "l'abonnement."
+            ))
 
     def write(self, vals):
+        if 'subscription_club_id' in vals:
+            for order in self:
+                order._check_can_set_subscription_club(
+                    vals['subscription_club_id'], vals.get('company_id', order.company_id.id))
         if 'start_date' in vals or 'end_date' in vals or 'plan_id' in vals:
             # plan_id inclus : sur une commande déjà confirmée, changer le plan
             # recalcule end_date plus bas dans cette même méthode.
@@ -873,18 +965,18 @@ class Subscription(models.Model):
                 )
 
         # Abonnements en pause : réactiver si plus de retard
-        paused_subs = self.sudo().search([
-            ('is_subscription', '=', True),
-            ('subscription_state', '=', '4_paused'),
-            ('state', '=', 'sale'),
-        ])
-        for order in paused_subs:
-            if not order._has_overdue_installment(today) and order._is_subscription_date_window_valid():
-                order.subscription_state = '3_progress'
-                order.x_subscription_active = True
-                order.message_post(
-                    body="Abonnement réactivé automatiquement : paiement régularisé.",
-                )
+        # paused_subs = self.sudo().search([
+        #     ('is_subscription', '=', True),
+        #     ('subscription_state', '=', '4_paused'),
+        #     ('state', '=', 'sale'),
+        # ])
+        # for order in paused_subs:
+        #     if not order._has_overdue_installment(today) and order._is_subscription_date_window_valid():
+        #         order.subscription_state = '3_progress'
+        #         order.x_subscription_active = True
+        #         order.message_post(
+        #             body="Abonnement réactivé automatiquement : paiement régularisé.",
+        #         )
 
     def _has_overdue_installment(self, today=None):
         """Vérifie si une facture liée a une échéance non payée et dépassée."""

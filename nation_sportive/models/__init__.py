@@ -31,6 +31,7 @@ from . import account_move_migration
 from . import account_move_send_receipt
 from . import club_members_snapshot
 from . import dashboard
+from . import dashboard_ca
 from . import sale_order_warehouse
 from . import installment_followup
 from . import sale_order_line_migration_fix
