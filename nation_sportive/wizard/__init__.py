@@ -15,3 +15,4 @@ from . import sale_advance_payment_inv
 
 from . import wizard_rdv_reactivation
 from . import partner_merge_wizard
+from . import blocage_abonnement_wizard

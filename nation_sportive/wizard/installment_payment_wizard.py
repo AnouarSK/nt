@@ -120,6 +120,14 @@ class InstallmentPaymentWizard(models.TransientModel):
         )
         (line + receivable_lines).sudo().reconcile()
 
+        # Réévaluer l'activation de l'abonnement (comme le paiement standard) : payer une
+        # échéance en retard doit réactiver l'abonnement sans attendre une autre action.
+        self.env.flush_all()
+        self.env.invalidate_all()
+        orders = line.move_id.sudo().invoice_line_ids.sale_line_ids.order_id.filtered('is_subscription')
+        if orders:
+            orders._refresh_x_subscription_active()
+
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'account.payment',

@@ -763,6 +763,8 @@ class ResPartnerRFID(models.Model):
             status_label = 'A venir'
         elif end and today > end:
             status_label = 'Expire'
+        elif order.ns_blocage_manuel:
+            status_label = 'Bloqué'
         elif not order.x_subscription_active:
             status_label = 'En attente paiement'
         else:

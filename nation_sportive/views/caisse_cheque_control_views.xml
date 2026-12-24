@@ -35,16 +35,16 @@
                 <button name="action_cheque_encaisser" type="object" string="Encaisser"
                         class="btn-primary"
                         invisible="cheque_status not in (False, 'portefeuille')"
-                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_superviseur_caisse_cloture"/>
                 <button name="action_cheque_impaye" type="object" string="Marquer impayé"
                         class="btn-danger"
                         confirm="Confirmer que ce chèque est impayé ? L'abonnement lié sera bloqué."
                         invisible="cheque_status not in (False, 'portefeuille', 'encaisse')"
-                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_superviseur_caisse_cloture"/>
                 <button name="action_cheque_regulariser" type="object" string="Régulariser"
                         class="btn-secondary"
                         invisible="cheque_status not in ('impaye', 'encaisse')"
-                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"/>
+                        groups="nation_sportive.group_nation_sportive_controle_caisse,nation_sportive.group_nation_sportive_superviseur_caisse_reclamations,nation_sportive.group_nation_sportive_superviseur_caisse_cloture"/>
             </list>
         </field>
     </record>

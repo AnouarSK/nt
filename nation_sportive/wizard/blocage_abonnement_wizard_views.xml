@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ns_blocage_abonnement_wizard_form" model="ir.ui.view">
+        <field name="name">nation.sportive.blocage.abonnement.wizard.form</field>
+        <field name="model">nation.sportive.blocage.abonnement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bloquer l'abonnement">
+                <div class="alert alert-warning" role="alert">
+                    L'abonnement restera <b>inactif</b>, même payé, jusqu'à ce qu'il soit
+                    réactivé avec le bouton « Réactiver abonnement ». Le traitement
+                    quotidien ne le réactivera pas.
+                </div>
+                <group>
+                    <field name="order_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="motif" placeholder="Ex. : réclamation du membre, chèque impayé, fraude carte, demande de gel…"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Bloquer" type="object" class="btn-danger" icon="fa-ban"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -289,10 +289,12 @@ class AccountPaymentCaisse(models.Model):
         if not (
             self.env.user.has_group('nation_sportive.group_nation_sportive_controle_caisse')
             or self.env.user.has_group('nation_sportive.group_nation_sportive_superviseur_caisse_reclamations')
+            or self.env.user.has_group('nation_sportive.group_nation_sportive_superviseur_caisse_cloture')
         ):
             raise AccessError(_(
-                "Seuls le Contrôle caisse (Siège) et la responsable des réclamations "
-                "peuvent modifier le suivi de ce chèque."
+                "Seuls le Contrôle caisse (Siège), la responsable des réclamations et le "
+                "Superviseur caisse (Siège) – Clôture / Rapprochement peuvent modifier le "
+                "suivi de ce chèque."
             ))
 
     def _check_is_cheque(self):
@@ -333,8 +335,10 @@ class AccountPaymentCaisse(models.Model):
         orders = self._get_related_subscription_orders().filtered(
             lambda o: o.subscription_state == '3_progress' and o.state in ('sale', 'done')
         )
-        for order in orders:
-            order.sudo().action_bloquer_abonnement()
+        for order in orders.filtered(lambda o: not o.ns_blocage_manuel):
+            order.sudo().action_bloquer_abonnement(
+                motif=_("Chèque impayé (paiement %s)") % ', '.join(self.mapped('name'))
+            )
 
     def action_cheque_regulariser(self):
         """Le client a régularisé sa situation (nouveau chèque, espèces...) : on

@@ -13,20 +13,52 @@
             <field name="inherit_id" ref="sale.view_order_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//header" position="inside">
+                    <!-- Ouvre l'assistant qui demande le motif (obligatoire) -->
                     <button name="action_bloquer_abonnement"
                             string="Bloquer abonnement"
                             type="object"
                             class="btn-danger"
-                            confirm="Confirmer la suspension de cet abonnement ?"
                             groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"
-                            invisible="not is_subscription or subscription_state != '3_progress'"/>
+                            invisible="not is_subscription or state not in ('sale', 'done') or ns_blocage_manuel or subscription_state not in ('3_progress', '4_paused')"/>
                     <button name="action_reactiver_abonnement"
                             string="Réactiver abonnement"
                             type="object"
                             class="btn-success"
-                            confirm="Confirmer la réactivation de cet abonnement ?"
+                            confirm="Confirmer la réactivation de cet abonnement ? Le blocage manuel et son motif seront levés."
                             groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"
-                            invisible="not is_subscription or subscription_state != '4_paused'"/>
+                            invisible="not is_subscription or (subscription_state != '4_paused' and not ns_blocage_manuel)"/>
+                    <button name="action_verifier_abonnement_en_cours"
+                            string="Vérifier et activer l'abonnement"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-check-circle"
+                            confirm="Vérifier que l'abonnement est payé et en cours, et l'activer si c'est le cas ?"
+                            groups="nation_sportive.group_nation_sportive_superviseur_caisse_reclamations"
+                            invisible="not is_subscription or state != 'sale' or x_subscription_active or ns_blocage_manuel"/>
+                </xpath>
+                <!-- Bandeau : abonnement bloqué manuellement, avec le motif -->
+                <xpath expr="//sheet" position="before">
+                    <div class="alert alert-danger mb-0" role="alert" invisible="not ns_blocage_manuel">
+                        <i class="fa fa-ban me-1"/>
+                        <b>Abonnement bloqué manuellement</b>
+                        <span invisible="not ns_date_blocage"> le <field name="ns_date_blocage" readonly="1" class="d-inline"/></span>
+                        <span invisible="not ns_bloque_par_id"> par <field name="ns_bloque_par_id" readonly="1" class="d-inline" options="{'no_open': True}"/></span>
+                        <div><b>Motif :</b> <field name="ns_motif_blocage" readonly="1" class="d-inline"/></div>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Filtre « Abonnements bloqués » dans la recherche des ventes -->
+        <record id="sale_order_search_ns_blocage" model="ir.ui.view">
+            <field name="name">sale.order.search.ns.blocage</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside">
+                    <separator/>
+                    <filter name="ns_bloque_manuel" string="Abonnements bloqués" domain="[('ns_blocage_manuel', '=', True)]"/>
+                    <field name="ns_motif_blocage"/>
                 </xpath>
             </field>
         </record>

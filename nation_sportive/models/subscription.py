@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
 # Part of Nation Sportive. See LICENSE file.
 
+import logging
 from datetime import date as _date
+
 from dateutil.relativedelta import relativedelta
+from markupsafe import Markup
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import SQL
+from odoo.tools import SQL, format_date
+
+_logger = logging.getLogger(__name__)
 
 
 class Subscription(models.Model):
@@ -746,22 +751,46 @@ class Subscription(models.Model):
     def _get_subscription_required_paid_amount(self):
         """Montant minimum à payer pour activer l'abonnement.
 
-        Utilise la condition de paiement standard de la commande :
-        - Si la condition a N échéances (ex. « Paiement en 4 fois »), on exige
-          le montant de la première échéance (total / N).
-        - Sans condition de paiement ou avec 1 seule échéance, on exige le total.
+        Paiement en plusieurs fois : on exige la PREMIÈRE ÉCHÉANCE, avec son montant réel :
+        - d'abord la 1re ligne d'échéance des factures postées (montant exact, arrondis
+          compris : « Paiement en 3 fois » = 33,3 % / 33,3 % / 33,4 %, pas total / 3) ;
+        - sinon (pas encore de facture) la 1re ligne de la condition de paiement
+          (pourcentage ou montant fixe).
+        Sans condition de paiement ou avec 1 seule échéance, on exige le total.
         """
         self.ensure_one()
         order_total = self.amount_total or 0.0
         if order_total <= 0:
             return 0.0
 
+        first_installment = self._get_subscription_first_installment_amount()
+        if first_installment is not None:
+            return min(first_installment, order_total)
+
         payment_term = self.payment_term_id
         if payment_term and len(payment_term.line_ids) > 1:
-            nb_installments = len(payment_term.line_ids)
-            return self.currency_id.round(order_total / float(nb_installments))
+            first_line = payment_term.line_ids.sorted(lambda l: (l.nb_days, l.id))[:1]
+            if first_line.value == 'fixed':
+                return self.currency_id.round(min(first_line.value_amount, order_total))
+            return self.currency_id.round(order_total * (first_line.value_amount or 0.0) / 100.0)
 
         return order_total
+
+    def _get_subscription_first_installment_amount(self):
+        """Montant de la 1re échéance lu sur les factures postées (lignes « payment_term »),
+        ou None si les factures n'ont qu'une seule échéance (ou s'il n'y a pas de facture)."""
+        self.ensure_one()
+        invoices = self.sudo().invoice_ids.filtered(
+            lambda m: m.state == 'posted' and m.move_type == 'out_invoice'
+        )
+        term_lines = invoices.line_ids.filtered(
+            lambda l: l.display_type == 'payment_term' and l.date_maturity
+        )
+        if len(term_lines) <= 1:
+            return None
+        first_date = min(term_lines.mapped('date_maturity'))
+        first_lines = term_lines.filtered(lambda l: l.date_maturity == first_date)
+        return self.currency_id.round(sum(abs(l.amount_currency) for l in first_lines))
 
     def _get_subscription_invoice_paid_amount(self):
         """Montant payé réel sur factures client liées à la commande."""
@@ -876,6 +905,8 @@ class Subscription(models.Model):
             and self.state in ('sale', 'done')
             and self._is_subscription_prepayment_reached()
             and self._is_subscription_date_window_valid()
+            and not self._has_overdue_installment()
+            and not self.ns_blocage_manuel
         )
 
     @api.depends(
@@ -891,6 +922,7 @@ class Subscription(models.Model):
         'invoice_ids.move_type',
         'invoice_ids.amount_total',
         'invoice_ids.amount_residual',
+        'ns_blocage_manuel',
     )
     def _compute_x_subscription_active(self):
         for order in self:
@@ -909,7 +941,7 @@ class Subscription(models.Model):
         for order in self.sudo().filtered(lambda so: so.is_subscription and so.state in ('sale', 'done')):
             if order.subscription_state not in ('3_progress', '4_paused'):
                 continue
-            should_be_in_progress = order._is_subscription_prepayment_reached() and order._is_subscription_date_window_valid()
+            should_be_in_progress = order._get_x_subscription_active_value()
             if should_be_in_progress and order.subscription_state != '3_progress':
                 order.subscription_state = '3_progress'
             elif not should_be_in_progress and order.subscription_state == '3_progress':
@@ -964,19 +996,47 @@ class Subscription(models.Model):
                     body="Abonnement mis en pause automatiquement : échéance de paiement en retard.",
                 )
 
-        # Abonnements en pause : réactiver si plus de retard
-        # paused_subs = self.sudo().search([
-        #     ('is_subscription', '=', True),
-        #     ('subscription_state', '=', '4_paused'),
-        #     ('state', '=', 'sale'),
-        # ])
-        # for order in paused_subs:
-        #     if not order._has_overdue_installment(today) and order._is_subscription_date_window_valid():
-        #         order.subscription_state = '3_progress'
-        #         order.x_subscription_active = True
-        #         order.message_post(
-        #             body="Abonnement réactivé automatiquement : paiement régularisé.",
-        #         )
+        # La réactivation (retard régularisé, date de début atteinte) est faite par
+        # _cron_activer_abonnements_du_jour, qui respecte le blocage manuel.
+
+    @api.model
+    def _cron_activer_abonnements_du_jour(self):
+        """Cron quotidien : active les abonnements dont la période est en cours
+        (date de début atteinte) et qui remplissent la règle métier : paiement requis
+        atteint, aucune échéance en retard, pas de blocage manuel.
+        N'active que : ne désactive jamais (les retards sont gérés par
+        _cron_check_overdue_installments, les fins par _cron_close_expired_subscriptions)."""
+        today = fields.Date.context_today(self)
+        candidates = self.sudo().search([
+            ('is_subscription', '=', True),
+            ('state', 'in', ['sale', 'done']),
+            ('subscription_state', 'in', ['3_progress', '4_paused']),
+            ('x_subscription_active', '=', False),
+            ('ns_blocage_manuel', '=', False),
+            ('start_date', '<=', today),
+            '|', ('end_date', '=', False), ('end_date', '>=', today),
+        ])
+        activated = self.browse()
+        for order in candidates:
+            try:
+                with self.env.cr.savepoint():
+                    if not order._get_x_subscription_active_value():
+                        continue
+                    order._refresh_x_subscription_active()
+                    if order.x_subscription_active:
+                        activated |= order
+                        order.message_post(body=Markup(_(
+                            "Abonnement <b>activé automatiquement</b> : payé et en cours "
+                            "(du %(start)s au %(end)s)."
+                        )) % {
+                            'start': format_date(self.env, order.start_date),
+                            'end': format_date(self.env, order.end_date) if order.end_date else '—',
+                        })
+            except Exception:
+                _logger.exception("Activation quotidienne : échec sur l'abonnement %s", order.name)
+        _logger.info("Activation quotidienne : %s abonnement(s) activé(s) sur %s candidat(s).",
+                     len(activated), len(candidates))
+        return activated
 
     def _has_overdue_installment(self, today=None):
         """Vérifie si une facture liée a une échéance non payée et dépassée."""

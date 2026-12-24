@@ -189,6 +189,48 @@
         </field>
     </record>
 
+    <!-- Liste de l'app Abonnements : bouton d'en-tête « Vérifier et activer » qui agit
+         sur les lignes sélectionnées. Réservé au groupe Administration / Droits d'accès
+         (base.group_erp_manager). -->
+    <record id="sale_subscription_view_tree_btn_verifier" model="ir.ui.view">
+        <field name="name">sale.subscription.order.list.btn.verifier</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_subscription.sale_subscription_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_verifier_abonnements_selection"
+                            string="Vérifier et activer"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-check-circle"
+                            confirm="Vérifier les abonnements sélectionnés et activer ceux qui sont payés et en cours ?"
+                            groups="base.group_erp_manager"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Listes Ventes (Commandes, Devis…) : même bouton d'en-tête. Hérite de la liste de
+         base sale.sale_order_tree, donc présent dans toutes les listes de ventes qui en
+         dérivent. Les lignes qui ne sont pas des abonnements sont comptées « ignorées ». -->
+    <record id="sale_order_tree_btn_verifier" model="ir.ui.view">
+        <field name="name">sale.order.list.btn.verifier</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_verifier_abonnements_selection"
+                        string="Vérifier et activer"
+                        type="object"
+                        class="btn-primary"
+                        icon="fa-check-circle"
+                        confirm="Vérifier les abonnements sélectionnés et activer ceux qui sont payés et en cours ?"
+                        groups="base.group_erp_manager"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Formulaire natif Abonnements : il affiche aussi start_date (groupe « Subscription »)
          et end_date (à côté du plan). Odoo combine le readonly de plusieurs occurrences
          d'un même champ en ET : sans ceci, ces occurrences natives restaient modifiables

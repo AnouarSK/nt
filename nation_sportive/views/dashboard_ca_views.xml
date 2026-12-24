@@ -34,5 +34,5 @@
               web_icon="nation_sportive,static/description/icon_ca.svg"
               action="action_ns_ca_dashboard"
               sequence="2"
-              groups="nation_sportive.group_nation_sportive_top_management"/>
+              groups="nation_sportive.group_nation_sportive_top_management,base.group_system"/>
 </odoo>
